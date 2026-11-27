@@ -1,0 +1,9 @@
+{
+  "title": "Carto SEM · nanoindentation In718 1080 °C 5 min",
+  "upload_type": "dataset",
+  "description": "Interactive map of a 300 × 300 nanoindentation grid (90 000 CSM tests, 2 µm pitch) on Inconel 718 annealed 5 min at 1080 °C: SEM BSE/SE images, EBSD grain and Σ3 twin boundaries registered on the SEM images, corrected hardness map (power-law m = 2 contact point, tip-wear correction) and indentation curves. Static web page (open index.html through any static server).",
+  "creators": [
+    { "name": "Belamri, Pierre", "affiliation": "Mines Paris – PSL" }
+  ],
+  "keywords": ["nanoindentation", "Inconel 718", "EBSD", "grain boundaries", "SEM", "hardness mapping"]
+}

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this map or its data, please cite it as below."
+title: "Carto SEM · nanoindentation In718 1080 °C 5 min"
+type: dataset
+authors:
+  - family-names: Belamri
+    given-names: Pierre
+    affiliation: "Mines Paris – PSL"
+  # TODO: add co-authors before the first Zenodo release
+# TODO: license (e.g. CC-BY-4.0) to be chosen before the first Zenodo release
+repository-artifact: "https://claude.ai/artifact/DwAa4wLCoCLtWKDrwPCiGX"
+keywords: [nanoindentation, Inconel 718, EBSD, grain boundaries, SEM, hardness mapping]

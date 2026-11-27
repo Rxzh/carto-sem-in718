@@ -1,0 +1,884 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Carto SEM In718 1080C5min</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: full-height map with a slim instrument panel on the left (collapses to a top sheet on phones). */
+  :root {
+    --bg: #eceef0; --panel: #f7f8f9; --fg: #1d2126; --muted: #5d6673; --line: #d3d8de;
+    --accent: #0f6fb5; --accent-fg: #ffffff; --tilt: #e05a3a; --bse: #e0a400; --se0: #3fa66b;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0f1216; --panel: #171b21; --fg: #e6e9ed; --muted: #9aa4b1; --line: #2b323b;
+    --accent: #5fb0ee; --accent-fg: #0b1620; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #0f1216; --panel: #171b21; --fg: #e6e9ed; --muted: #9aa4b1; --line: #2b323b;
+    --accent: #5fb0ee; --accent-fg: #0b1620; color-scheme: dark; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 var(--sans);
+    display: flex; flex-direction: row; overflow: hidden; }
+  #panel { width: 300px; flex: none; background: var(--panel); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-width: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 12px; padding-block: 12px; gap: 10px; overflow-y: auto; }
+  #map { flex: 1; position: relative; min-width: 0; background: #000; }
+  #osd { position: absolute; inset: 0; }
+  h1 { font-size: 15px; margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+  .sub { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 8px 0 4px; }
+  label.row { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  label.row .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  label.row .n { margin-left: auto; color: var(--muted); font: 11px var(--mono); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  button { font: inherit; background: var(--panel); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  kbd { font: 10px var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; color: var(--muted); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 12px; }
+  dt { color: var(--muted); } dd { margin: 0; font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #tiles { display: flex; flex-direction: column; gap: 2px; }
+  .tile { text-align: left; padding: 4px 8px; border-radius: 5px; border: 1px solid transparent; background: none; display: flex; gap: 8px; align-items: center; }
+  .tile:hover { background: var(--bg); } .tile.sel { border-color: var(--accent); }
+  .tile .sw { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .tile .nm { font-family: var(--mono); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  input[type="search"] { width: 100%; box-sizing: border-box; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  #hud { position: absolute; left: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  #scale { background: rgba(0,0,0,.6); color: #fff; font: 11px var(--mono); padding: 4px 8px; border-radius: 4px; }
+  #scale .bar { height: 3px; background: #fff; margin-bottom: 3px; }
+  #coord { background: rgba(0,0,0,.6); color: #fff; font: 11px var(--mono); padding: 4px 8px; border-radius: 4px; white-space: pre; }
+  #status { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.6); color: #fff; font: 11px var(--mono); padding: 4px 8px; border-radius: 4px; }
+  .ol { border: 1.5px solid var(--c); box-sizing: border-box; pointer-events: auto; cursor: pointer; }
+  .ol.sel { border-width: 3px; box-shadow: 0 0 0 2px #fff6; }
+  .ol span { position: absolute; left: 0; top: 0; transform: translateY(-100%); background: var(--c); color: #fff; font: 9px var(--mono); padding: 0 3px; white-space: nowrap; }
+  .note { font-size: 11.5px; color: var(--muted); margin: 0; }
+  .lg { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 1px; }
+  #grain dd.big { font-size: 15px; font-weight: 500; }
+  #hcb { height: 8px; border-radius: 3px; margin: 4px 0 2px; background: linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725); }
+  .cbl { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--muted); }
+  #gbsvg { pointer-events: none; overflow: visible; }
+  #gbsvg path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  #gbsvg .gen { stroke: #ff3c3c; } #gbsvg .twin { stroke: #ffd228; }
+  #indsvg { position: absolute; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #indsvg circle { fill: rgba(80,200,255,0.12); stroke: #50c8ff; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+  #indsvg circle.cur { fill: rgba(80,200,255,0.35); stroke: #fff; stroke-width: 2px; }
+  #indsvg circle.nocurve { stroke: #8a93a0; stroke-dasharray: 4 3; fill: rgba(138,147,160,0.1); }
+  #allsvg { position: absolute; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #allsvg path { fill: none; stroke: #50c8ff; stroke-width: var(--dw, 3px); stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.85; }
+  #ld { width: 100%; height: auto; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  #ld text { font: 9px var(--mono); fill: var(--muted); } #ld .ax { stroke: var(--line); stroke-width: 1; }
+  #ld .c2 { stroke: #50c8ff; } #ld .c4 { stroke: #ff7a59; } #ld .c6 { stroke: #8a93a0; stroke-dasharray: 3 2; } #ld .c1 { stroke: #8a93a0; }
+  #ld path { fill: none; stroke-width: 1.4; stroke-linejoin: round; }
+  .lgc { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 4px; }
+  .slot { font: 11px var(--mono); padding: 3px 8px; } .slot.sel { border-color: var(--accent); background: var(--bg); }
+  .slot.a { color: #50c8ff; } .slot.b { color: #e879f9; }
+  #indsvg circle.curB { fill: rgba(232,121,249,0.35); stroke: #e879f9; stroke-width: 2px; }
+  #ldinfo.two { grid-template-columns: auto 1fr 1fr; } #ldinfo dd.a { color: #50c8ff; } #ldinfo dd.b { color: #e879f9; }
+  .seg { display: flex; gap: 2px; } .seg label { flex: 1; text-align: center; font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 3px 0; cursor: pointer; }
+  .seg input { display: none; } .seg input:checked + span { color: var(--accent); font-weight: 600; }
+  .note b { color: var(--fg); font-weight: 600; }
+  #edsvg { position: absolute; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #edsvg .v { fill: none; stroke: #ffffff; stroke-width: 5px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .9; }
+  #edsvg .vj { fill: none; stroke: #ffa600; stroke-width: 6px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  #edsvg .sel { fill: none; stroke: #3bff8a; stroke-width: 9px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  #edsvg .nw { fill: none; stroke: #3bff8a; stroke-width: 2px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+  #map.ed-gb #osd { cursor: crosshair; } #map.ed-tile #osd { cursor: move; }
+  #map.ed-gb .ol, #map.ed-tile .ol { pointer-events: none; }   /* in edit mode the tile frames must not swallow the mouse */
+  #edsec[hidden] { display: none; }
+  .cfg { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .cfg .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfg .dt { color: var(--muted); font: 10px var(--mono); }
+  .cfg button { padding: 2px 7px; font-size: 11px; } .cfg.cur .nm { color: var(--accent); font-weight: 600; }
+  #cfgstat.dirty { color: var(--tilt); }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    #panel { width: auto; max-height: 42vh; border-right: 0; border-bottom: 1px solid var(--line);
+      padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>window.OpenSeadragon || document.write('<script src="vendor/openseadragon-4.1.0.min.js"><\/script>')</script>
+
+<aside id="panel">
+  <div>
+    <h1>Carto SEM · nanoindentation In718 1080 °C 5 min</h1>
+    <p class="sub" id="mapInfo">Chargement…</p>
+  </div>
+  <div>
+    <h2>Couches</h2>
+    <div id="groups"></div>
+    <label class="row" style="display:block;margin-top:6px">Opacité des tuiles haute résolution <span id="opv" class="n">100 %</span>
+      <input type="range" id="op" min="0" max="100" value="100"></label>
+    <label class="row"><input type="checkbox" id="outlines" checked> Contours des tuiles <span class="n"><kbd>O</kbd></span></label>
+    <label class="row" title="Coché : positions platine + correction mesurée (carbure, joints de grains, carrés de contamination). Décoché : positions platine pures des métadonnées."><input type="checkbox" id="corr" checked> Correction de position mesurée <span class="n"><kbd>C</kbd></span></label>
+    <div class="btns" style="margin-top:6px"><button id="fit">Tout afficher <kbd>F</kbd></button><button id="fitBase">Cadrer la base</button></div>
+  </div>
+  <div>
+    <h2>EBSD · dureté (grille 300×300 indents)</h2>
+    <label class="row"><input type="checkbox" id="gb" checked> Joints de grains (EBSD 0,4 µm, vectorisés) <span class="n"><kbd>G</kbd></span></label>
+    <label class="row" style="display:block;margin-left:22px">Épaisseur du trait <span id="gbwv" class="n">1.5 px</span><input type="range" id="gbw" min="5" max="40" value="15"></label>
+    <p class="note" style="margin:0 0 4px 22px"><span class="lg" style="background:#ff3c3c"></span>général &nbsp; <span class="lg" style="background:#ffd228"></span>macle Σ3</p>
+    <label class="row"><input type="checkbox" id="hmap"> Carte de dureté H<sub>corr</sub> <span class="n"><kbd>D</kbd></span></label>
+    <label class="row" style="display:block;margin-left:22px">Opacité <span id="hopv" class="n">60 %</span><input type="range" id="hop" min="0" max="100" value="60"></label>
+    <div style="margin-left:22px"><div id="hcb"></div><div class="cbl"><span id="hlo">–</span><span>GPa</span><span id="hhi">–</span></div></div>
+    <label class="row"><input type="checkbox" id="gedge" checked> Contour de la zone indentée</label>
+    <label class="row"><input type="checkbox" id="indm" checked> Indents des tuiles haute résolution <span class="n"><kbd>I</kbd></span></label>
+    <label class="row"><input type="checkbox" id="allm"> Positions des 90 000 essais (contrôle visuel) <span class="n"><kbd>J</kbd></span></label>
+    <label class="row" style="display:block;margin-left:22px">Taille des points <span id="dwv" class="n">3 px</span><input type="range" id="dw" min="1" max="8" value="3"></label>
+  </div>
+  <div>
+    <h2>Édition <span class="n"><kbd>E</kbd></span></h2>
+    <label class="row"><input type="checkbox" id="edit"> Mode édition</label>
+    <div id="edsec" hidden>
+      <div class="seg" style="margin:4px 0 6px"><label><input type="radio" name="em" value="gb" checked><span>Joints de grains</span></label><label><input type="radio" name="em" value="tile"><span>Tuiles SE / BSE</span></label></div>
+      <div id="edgb">
+        <label class="row" style="display:block">Rayon d'influence le long du joint <span id="edrv" class="n">1.0 µm</span><input type="range" id="edr" min="0" max="50" value="10"></label>
+        <p class="note">Glisser un sommet (blanc) : déplace le joint avec un lissage gaussien de ce rayon ; les jonctions (orange) sont fixes sauf si on les glisse. <b>Double-clic</b> sur un joint : ajoute un sommet. <b>Alt+clic</b> sur un sommet : le supprime. <b>T</b> : général ↔ macle pour le joint sous le curseur. <b>Suppr</b> : supprime le joint sous le curseur. <b>Ctrl+clic</b> (⌘) : trace un nouveau joint point par point, <b>Entrée</b> termine, <b>Échap</b> abandonne.</p>
+      </div>
+      <div id="edtile" hidden>
+        <p class="note">Appuyer sur une tuile et la glisser à la souris pour l'aligner sur les points bleus (<kbd>J</kbd>) ; <b>flèches</b> : 0,1 µm, <b>Maj+flèches</b> : 1 µm. Le décalage s'ajoute au recalage automatique et est affiché dans « Tuile sélectionnée ». Les cercles d'indents sont réattribués à chaque déplacement : ce sont les positions du réseau qui tombent sous la tuile. Un cercle gris pointillé n'a pas de courbe embarquée (au-delà d'un indent de marge) ; dis-le à Claude pour régénérer les courbes à partir de la configuration enregistrée.</p>
+        <dl id="edtinfo"><dt>Tuile</dt><dd>–</dd></dl>
+      </div>
+      <div class="btns" style="margin-top:6px"><button id="undo" title="Ctrl+Z">Annuler</button><button id="redo" title="Ctrl+Maj+Z">Rétablir</button><button id="edreset">Revenir à l'automatique</button></div>
+      <h2>Configurations enregistrées</h2>
+      <div style="display:flex;gap:6px"><input type="search" id="cfgname" placeholder="nom (ex. v1 zone 9 corrigée)"><button id="cfgsave">Enregistrer</button></div>
+      <div id="cfglist" style="margin-top:4px"></div>
+      <div class="btns" style="margin-top:6px"><button id="cfgexp">Exporter JSON</button><button id="cfgimp">Importer JSON</button><input type="file" id="cfgfile" accept=".json,application/json" hidden></div>
+      <p class="note" id="cfgstat" style="margin-top:4px"></p>
+    </div>
+  </div>
+  <div>
+    <h2>Grain sous le curseur <span class="n" id="pinTxt"></span></h2>
+    <dl id="grain"><dt>Grain</dt><dd>–</dd></dl>
+  </div>
+  <div>
+    <h2>Courbes des indents <span class="n" id="ldTxt">clic sur un indent</span></h2>
+    <div class="btns" style="margin-bottom:6px"><button id="slotA" class="slot a sel" title="cible du prochain clic">A : –</button><button id="slotB" class="slot b" title="cible du prochain clic (ou Maj+clic)">B : –</button><button id="clrB" class="slot" title="vider B">×</button></div>
+    <div class="seg" style="margin-bottom:6px"><label><input type="radio" name="pt" value="P" checked><span>P – h</span></label><label><input type="radio" name="pt" value="H"><span>H – h</span></label><label><input type="radio" name="pt" value="E"><span>Er – h</span></label></div>
+    <label class="row" style="margin-bottom:6px"><input type="checkbox" id="rawc"> Courbes brutes FemtoTools (point de contact FT, sans correction d'usure)</label>
+    <svg id="ld" viewBox="0 0 300 190" aria-label="courbes de l'indent" style="touch-action:none;user-select:none"></svg>
+    <p class="note" id="ldLegend" style="margin:3px 0 4px"></p>
+    <dl id="ldinfo"><dt>Indent</dt><dd>–</dd></dl>
+  </div>
+  <div>
+    <h2>Tuile sélectionnée</h2>
+    <dl id="info"><dt>Fichier</dt><dd>–</dd></dl>
+  </div>
+  <div>
+    <h2>Tuiles</h2>
+    <input type="search" id="filter" placeholder="Filtrer (nom, détecteur, tilt…)">
+    <div id="tiles" style="margin-top:6px"></div>
+  </div>
+  <p class="note"><b>Lecture.</b> Fond : vue d'ensemble BSE (CBS) 725 µm, 236 nm/px, tous les indents visibles. Les 48 zones SE tiltées à 50° sont des fenêtres de 6,35 µm (3×3 indents) étirées de 1/cos 50° pour revenir dans le plan ; elles ne se touchent pas. Version partagée allégée : tuiles à 1024 px (≈ 6 nm/px), base en pleine résolution.
+  <br><b>EBSD / dureté.</b> Grille d'indents 300×300 (pas 2 µm) : les 300 colonnes et 300 lignes d'indents sont détectées directement dans la vue BSE (lignes 200–299 dans la vue large H115-9_029 recalée) ; le pas en x varie de ±3 % sur l'image, une affine ne suffisait pas. Chaque colonne et chaque ligne est ensuite corrigée (x et y) à partir de l'empreinte moyenne de ses 200 indents (erreur reproductible de la platine, jusqu'à 2 px ≈ 0,5 µm sur les colonnes de gauche) ; résidu ≈ 0,2 px. Joints : segmentation de la carte EBSD brute (pas 0,4 µm, désorientation > 10°, macles Σ3 en jaune) vectorisée, puis déformée sur le BSE par un champ de déplacement non rigide (corrélation locale joints EBSD / bords de grains BSE, résidu ≈ 1 px) : l'EBSD ayant été faite après repolissage, l'affine seule laissait jusqu'à 8 µm d'écart. H<sub>corr</sub> = dureté recalculée depuis les courbes brutes (26/10/2026) avec (1) le point de contact par loi puissance F = K(h − h₀)², ajustée sur Force A ≤ 30 % de F<sub>max</sub> (décalage médian −4,9 nm par rapport au point de contact FemtoTools, H plus basse de ≈ 5 %) et (2) la correction d'usure de pointe α(k) = 1 + 0,0565 (k/89999)<sup>0,193</sup> (α<sub>end</sub> = A<sub>end</sub>/A<sub>pre</sub> moyenné sur la fenêtre 147–177 nm), H/α et Er/√α ; H et Er = moyenne sur les profondeurs de contact 147–177 nm. La moyenne par grain exclut les taches dures/raides et molles (k = 4, masque inchangé). Clic : épingler / libérer le grain.<br><b>Courbes.</b> Les indents situés dans les tuiles haute résolution (cercles bleus, 1 417 indents avec une marge d'un pas autour des tuiles, positions « latest » comprises) sont reliés à leur essai FemtoTools par la position de la tuile (carrés de contamination) et le réseau d'indents mesuré sur la BSE (écart < 0,15 µm pour un pas de 2 µm) ; l'indexation serpentin a été vérifiée par la dureté (corrélation 1,00 sur 300 essais). Clic sur un cercle : courbe force–déplacement complète (charge CSM, décharge, retrait), ou H et Er en fonction de la profondeur (corrigées m = 2 + usure ; case « Courbes brutes FemtoTools » pour les valeurs d'origine), déplacement remis à zéro au point de contact retenu. Deux indents comparables : le premier clic remplit A, le second B (ou Maj+clic ; boutons A/B pour choisir la cible). Sur le graphique : molette = zoom autour du curseur, glisser dans le tracé = déplacement, glisser sur l'axe horizontal ou vertical = étirement de cet axe seul, double-clic = échelle automatique. Chaque tuile haute résolution est ensuite translatée (≤ 0,9 µm) pour que ses indents coïncident avec le réseau ; l'écart mesuré est affiché dans « Tuile sélectionnée ». Seule la tuile 003 (SE 0°, 12,7 µm) est ambiguë à ±1 colonne. La case « Positions des 90 000 essais » trace un point par essai à la position du réseau mesuré, sans courbe, pour contrôler visuellement l'attribution sur la vue BSE.<br><b>Édition.</b> Le mode édition (<kbd>E</kbd>) permet de corriger localement le tracé des joints (sommets glissés avec lissage gaussien, ajout / suppression de sommets, nouveaux joints) et de translater chaque tuile SE / BSE sur le réseau de points bleus. Les modifications sont des écarts par rapport à la segmentation automatique ; elles sont sauvegardées dans la base de l'artefact sous un nom (brouillon automatique toutes les 1,5 s), rechargeables (★ = chargée par défaut à l'ouverture, sinon celle nommée « latest », sinon le brouillon), exportables en JSON (polylignes complètes en px carte) et importables.</p>
+</aside>
+<main id="map">
+  <div id="osd"></div>
+  <div id="hud"><div id="scale"><div class="bar" style="width:100px"></div><span id="scaleTxt">–</span></div><div id="coord">carte –  ·  platine –</div></div>
+  <div id="status" hidden></div>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const MAPW = 3072;
+  const GROUP_COLOR = { base: "#ffffff", context: "#8a93a0", bse_0deg: "#e0a400", se_0deg: "#3fa66b", se_tilt: "#e05a3a" };
+  const GROUP_LABEL = { base: "Vue d'ensemble BSE", context: "Contexte (vues larges)", bse_0deg: "Tuiles BSE 0°", se_0deg: "Tuile SE 0°", se_tilt: "Tuiles SE tilt 50°" };
+  const HIRES = new Set(["bse_0deg", "se_0deg", "se_tilt"]);
+  let layers = [], pxUm = 0.236235, X0 = -10601, Y0 = 146.063, useCorr = true, showOutlines = true, selected = null;
+  // EBSD / hardness grid: 300x300 indents, affine (i,j) -> map px; per-grain stats
+  let grid = null, gridItems = {}, pinned = null, gbv = null, labels = null, svgEl = null;
+  let curves = null, indSvg = null, indPts = [], curKey = null;
+  let tileShift = {};   // manual per-tile translation (µm), edited by the user and saved in configurations   // indents inside hi-res tiles + their load-displacement curves
+  // lattice v2: X = cx[i] + rx[j] + s_j*(ry[j]-yref) ; Y = ry[j] + cy[i] + s_i*(X-xref)  (cy, rx = per-column / per-row corrections)
+  const indXY = (i, j) => { const L = grid.lattice, X = L.cx[i] + (L.rx ? L.rx[j] : 0) + L.s_j * (L.ry[j] - L.yref); return [X, L.ry[j] + (L.cy ? L.cy[i] : 0) + L.s_i * (X - L.xref)]; };
+  // lattice model (non-affine): columns cx[i], rows ry[j] measured on the BSE, small shears s_i, s_j
+  function latInv(v, arr) {   // continuous index of v in a monotonic array (binary search + linear interp)
+    if (v <= arr[0]) return (v - arr[0]) / (arr[1] - arr[0]);
+    if (v >= arr[299]) return 299 + (v - arr[299]) / (arr[299] - arr[298]);
+    let lo = 0, hi = 299; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m; else hi = m; }
+    return lo + (v - arr[lo]) / (arr[hi] - arr[lo]);
+  }
+  function gridIJ(mx, my) {
+    if (!grid) return null;
+    const L = grid.lattice, at = (arr, k) => arr ? arr[Math.max(0, Math.min(299, Math.round(k)))] : 0;
+    let i = latInv(mx - L.s_j * (my - L.yref), L.cx), j = latInv(my - L.s_i * (mx - L.xref), L.ry);
+    for (let n = 0; n < 2; n++) { i = latInv(mx - at(L.rx, j) - L.s_j * (at(L.ry, j) - L.yref), L.cx); j = latInv(my - at(L.cy, i) - L.s_i * (mx - L.xref), L.ry); }
+    i = Math.round(i); j = Math.round(j);
+    return (i >= 0 && i < 300 && j >= 0 && j < 300) ? [i, j] : null;
+  }
+  function labelAt(mx, my) {
+    if (!labels) return 0;
+    const b = grid.box, x = Math.floor(mx - b.x), y = Math.floor(my - b.y);
+    return (x < 0 || y < 0 || x >= b.w || y >= b.h) ? 0 : labels[y * b.w + x];
+  }
+  function grainInfo(mx, my) {
+    const g = labelAt(mx, my), ij = gridIJ(mx, my);
+    if (!g && !ij) return null;
+    const st = (gbv && gbv.grains[g]) || [0, 0, null, null, null, null];
+    let h = null, masked = 0, dgb = null;
+    if (ij) { const k = ij[0] * 300 + ij[1]; h = grid.h[k] || null; masked = (grid.masked[k >> 3] >> (7 - (k & 7))) & 1; dgb = grid.gbdist[k] / 10; }
+    return { g, ij, n: st[0], nall: st[1], mean: st[2], med: st[3], std: st[4], er: st[5], h, masked, dgb };
+  }
+  const gpa = v => v == null ? "–" : (v / 1000).toFixed(2);
+  function showGrain(info, live) {
+    if (!info) { $("grain").innerHTML = "<dt>Grain</dt><dd>" + (grid ? "hors grille" : "–") + "</dd>"; return; }
+    const rows = [["Grain", info.g ? "#" + info.g + "  (" + info.nall + " indents)" : "hors carte EBSD"],
+      ["H̄ grain", info.mean == null ? "–" : gpa(info.mean) + " GPa"],
+      ["", info.mean == null ? "" : "médiane " + gpa(info.med) + " · σ " + gpa(info.std) + " · n " + info.n],
+      ["Ēr grain", info.er == null ? "–" : gpa(info.er) + " GPa"],
+      ["Indent", info.ij ? "i " + info.ij[0] + "  j " + info.ij[1] + " · H " + (info.h ? gpa(info.h) + " GPa" : "–") + (info.masked ? " (masqué)" : "") : "hors grille"],
+      ["Joint", info.dgb == null ? "–" : "à " + info.dgb.toFixed(1) + " µm de l'indent"]];
+    $("grain").innerHTML = rows.map(([k, v], n) => "<dt>" + k + "</dt><dd" + (n === 1 ? ' class="big"' : "") + ">" + v + "</dd>").join("");
+  }
+  const b64 = (s, T) => { const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return new T(u.buffer); };
+  function addGridLayer(id, file, index, opacity) {
+    const b = grid.box;
+    viewer.addTiledImage({ tileSource: { type: "image", url: file, buildPyramid: true, crossOriginPolicy: false },
+      x: b.x / MAPW, y: b.y / MAPW, width: b.w / MAPW, index, opacity,
+      success: ev => { gridItems[id] = ev.item; applyGridVisibility(); } });
+  }
+  function applyGridVisibility() {
+    const op = { hmap: $("hmap").checked ? +$("hop").value / 100 : 0, gedge: $("gedge").checked ? 1 : 0 };
+    for (const id in gridItems) gridItems[id].setOpacity(op[id]);
+    if (svgEl) { svgEl.style.display = $("gb").checked ? "" : "none"; svgEl.style.setProperty("--sw", (+$("gbw").value / 10) + "px"); }
+    if (indSvg) indSvg.style.display = $("indm").checked ? "" : "none";
+    if (!allSvg && $("allm").checked && grid) buildAllDots();
+    if (allSvg) { allSvg.style.display = $("allm").checked ? "" : "none"; allSvg.style.setProperty("--dw", $("dw").value + "px"); }
+    viewer.forceRedraw();
+  }
+  function buildSvg() {
+    const b = grid.box, NS = "http://www.w3.org/2000/svg";
+    svgEl = document.createElementNS(NS, "svg"); svgEl.id = "gbsvg";
+    svgEl.setAttribute("viewBox", b.x + " " + b.y + " " + b.w + " " + b.h); svgEl.setAttribute("preserveAspectRatio", "none");
+    [[0, "gen"], [1, "twin"]].forEach(([cls, name]) => { const path = document.createElementNS(NS, "path"); path.setAttribute("class", name); path.style.strokeWidth = "var(--sw, 1.5px)"; svgEl.appendChild(path); });
+    redrawGb();
+    viewer.addOverlay({ element: svgEl, location: new OpenSeadragon.Rect(b.x / MAPW, b.y / MAPW, b.w / MAPW, b.h / MAPW) });
+  }
+  function redrawGb() {
+    const d = { 0: [], 1: [] };
+    gbv.polylines.forEach(([cls, pts]) => { if (pts.length < 4) return; let str = "M" + pts[0] + " " + pts[1]; for (let i = 2; i < pts.length; i += 2) str += "L" + pts[i] + " " + pts[i + 1]; d[cls].push(str); });
+    const ps = svgEl.querySelectorAll("path"); ps[0].setAttribute("d", d[0].join("")); ps[1].setAttribute("d", d[1].join(""));
+    if (ed.on && ed.mode === "gb") drawHandles();
+  }
+  let allSvg = null;
+  function buildAllDots() {   // one SVG path with 90 000 zero-length round-capped segments at the predicted indent positions
+    const b = grid.box, NS = "http://www.w3.org/2000/svg";
+    allSvg = document.createElementNS(NS, "svg"); allSvg.id = "allsvg";
+    allSvg.setAttribute("viewBox", b.x + " " + b.y + " " + b.w + " " + b.h); allSvg.setAttribute("preserveAspectRatio", "none");
+    const parts = [];
+    for (let i = 0; i < 300; i++) for (let j = 0; j < 300; j++) { const [x, y] = indXY(i, j); parts.push("M" + x.toFixed(2) + " " + y.toFixed(2) + "h0"); }
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", parts.join("")); allSvg.appendChild(p);
+    allSvg.style.display = "none";
+    viewer.addOverlay({ element: allSvg, location: new OpenSeadragon.Rect(b.x / MAPW, b.y / MAPW, b.w / MAPW, b.h / MAPW) });
+  }
+  function tileIndents(L) {   // lattice indents whose centre lies inside the tile at its current position
+    const R = rect(L), out = [], [ci, cj] = gridIJ(R.x + R.w / 2, R.y + R.h / 2) || [150, 150], n = Math.ceil(Math.max(R.w, R.h) / 8.3 / 2) + 2;
+    for (let i = Math.max(0, ci - n); i <= Math.min(299, ci + n); i++) for (let j = Math.max(0, cj - n); j <= Math.min(299, cj + n); j++) {
+      const [x, y] = indXY(i, j); if (x >= R.x && x <= R.x + R.w && y >= R.y && y <= R.y + R.h) out.push([i, j]);
+    }
+    return out;
+  }
+  function buildIndents() {
+    const b = grid.box, NS = "http://www.w3.org/2000/svg";
+    if (!indSvg) {
+      indSvg = document.createElementNS(NS, "svg"); indSvg.id = "indsvg";
+      indSvg.setAttribute("viewBox", b.x + " " + b.y + " " + b.w + " " + b.h); indSvg.setAttribute("preserveAspectRatio", "none");
+      viewer.addOverlay({ element: indSvg, location: new OpenSeadragon.Rect(b.x / MAPW, b.y / MAPW, b.w / MAPW, b.h / MAPW) });
+    }
+    const r = 0.75 / pxUm, keys = new Set();   // 0.75 µm radius in map px
+    layers.forEach(L => { if (HIRES.has(L.group)) tileIndents(L).forEach(([i, j]) => keys.add(i + "_" + j)); });
+    indSvg.innerHTML = ""; indPts = [];
+    for (const key of keys) {
+      const [i, j] = key.split("_").map(Number), [x, y] = indXY(i, j), has = !!curves.indents[key];
+      const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r); c.dataset.key = key;
+      if (!has) c.classList.add("nocurve");
+      if (slots.A === key) c.classList.add("cur"); if (slots.B === key) c.classList.add("curB");
+      indSvg.appendChild(c); indPts.push({ key, x, y, el: c, has });
+    }
+  }
+  function nearestIndent(mx, my, maxUm) {
+    let best = null, bd = (maxUm / pxUm) ** 2;
+    for (const p of indPts) { const d = (p.x - mx) ** 2 + (p.y - my) ** 2; if (d < bd) { bd = d; best = p; } }
+    return best;
+  }
+  const slots = { A: null, B: null }; let target = "A";
+  const SLOTC = { A: { l: "#50c8ff", u: "#ff7a59" }, B: { l: "#e879f9", u: "#ffd228" } };
+  function setTarget(t) { target = t; $("slotA").classList.toggle("sel", t === "A"); $("slotB").classList.toggle("sel", t === "B"); }
+  function setSlot(slot, key) {
+    const old = slots[slot]; if (old) { const p = indPts.find(p => p.key === old); if (p) p.el.classList.remove(slot === "A" ? "cur" : "curB"); }
+    slots[slot] = key;
+    if (key) { const p = indPts.find(p => p.key === key); if (p) p.el.classList.add(slot === "A" ? "cur" : "curB"); }
+    $("slot" + slot).textContent = slot + " : " + (key ? key.replace("_", ",") : "–");
+    drawPlot();
+  }
+  function showCurve(key, slot) {
+    if (!curves || !curves.indents[key]) return;
+    slot = slot || target; setSlot(slot, key);
+    if (slot === "A" && !slots.B) setTarget("B");   // first pick fills A, next one fills B
+  }
+  const plotType = () => document.querySelector('input[name="pt"]:checked').value;
+  function series(rec, type) {   // -> list of {x, y, cls, color}
+    if (type === "P") {
+      const out = [], dd = $("rawc").checked ? rec.d0 : rec.d; let k = 0;
+      while (k < dd.length) { let m = k, ph = rec.p[k]; while (m < dd.length && rec.p[m] === ph) m++;
+        const q0 = Math.max(k - 1, 0); out.push({ x: dd.slice(q0, m), y: rec.f.slice(q0, m), ph }); k = m; }
+      return out;
+    }
+    const raw = $("rawc").checked, arr = type === "H" ? (raw ? rec.hl0 : rec.hl) : (raw ? rec.el0 : rec.el), dd = raw ? rec.d0 : rec.d, x = [], y = [];
+    let n = 0; for (let q = 0; q < rec.p.length; q++) if (rec.p[q] === 2) { const v = arr[n++]; if (dd[q] >= 15 && v > 0) { x.push(dd[q]); y.push(v / 1000); } }
+    return [{ x, y, ph: 2 }];
+  }
+  function drawPlot() {
+    const type = plotType(), svg = $("ld"), W = 300, H = 190, L = 40, R = 8, T = 8, B = 26;
+    const act = ["A", "B"].filter(s => slots[s]).map(s => ({ s, rec: curves.indents[slots[s]], ser: series(curves.indents[slots[s]], type) }));
+    if (!act.length) { svg.innerHTML = ""; $("ldinfo").innerHTML = "<dt>Indent</dt><dd>–</dd>"; $("ldinfo").classList.remove("two"); $("ldLegend").innerHTML = ""; $("ldTxt").textContent = "clic sur un indent"; return; }
+    let xmax = 0, ymax = 0, ymin = 0, ys = [];
+    act.forEach(a => a.ser.forEach(S => { xmax = Math.max(xmax, ...S.x); ys.push(...S.y); }));
+    if (type === "P") { ymax = Math.max(...ys) * 1.06; ymin = Math.min(0, Math.min(...ys)); }
+    else { const v = ys.slice().sort((p, q) => p - q); ymax = (v[Math.floor(v.length * 0.98)] || 1) * 1.15; ymin = 0; }
+    xmax *= 1.04;
+    let x0 = 0, x1 = xmax; const v = plotView[type]; if (v) { x0 = v.x0; x1 = v.x1; ymin = v.y0; ymax = v.y1; }
+    plotCur = { type, x0, x1, y0: ymin, y1: ymax, L, R, T, B, W, H };
+    const sx = d => L + (d - x0) / (x1 - x0) * (W - L - R), sy = f => H - B - (f - ymin) / (ymax - ymin) * (H - T - B);
+    let out = '<line class="ax" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '"/><line class="ax" x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '"/>';
+    const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p; };
+    const dt = nice((x1 - x0) / 4), ft = nice((ymax - ymin) / 4);
+    out += '<defs><clipPath id="ldclip"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+    for (let v = Math.ceil(x0 / dt) * dt; v <= x1; v += dt) out += '<line class="ax" x1="' + sx(v) + '" y1="' + (H - B) + '" x2="' + sx(v) + '" y2="' + (H - B + 3) + '"/><text x="' + sx(v) + '" y="' + (H - B + 12) + '" text-anchor="middle">' + +v.toFixed(2) + '</text>';
+    for (let v = Math.ceil(ymin / ft) * ft; v <= ymax; v += ft) out += '<line class="ax" x1="' + (L - 3) + '" y1="' + sy(v) + '" x2="' + L + '" y2="' + sy(v) + '"/><text x="' + (L - 5) + '" y="' + (sy(v) + 3) + '" text-anchor="end">' + (v >= 1000 ? (v / 1000) + "k" : +v.toFixed(2)) + '</text>';
+    const ylab = { P: "force (µN)", H: "H (GPa)", E: "Er (GPa)" }[type];
+    out += '<text x="' + (W - R) + '" y="' + (H - 2) + '" text-anchor="end">profondeur (nm, depuis le contact)</text><text x="' + (L + 4) + '" y="' + (T + 8) + '">' + ylab + '</text>';
+    out += '<g clip-path="url(#ldclip)">';
+    act.forEach(a => a.ser.forEach(S => {
+      if (!S.x.length) return;
+      const col = S.ph === 2 ? SLOTC[a.s].l : S.ph === 4 ? SLOTC[a.s].u : "#8a93a0";
+      let d = ""; for (let q = 0; q < S.x.length; q++) d += (q ? "L" : "M") + sx(S.x[q]).toFixed(1) + " " + sy(S.y[q]).toFixed(1);
+      out += '<path d="' + d + '" style="stroke:' + col + (S.ph === 6 ? ';stroke-dasharray:3 2' : '') + '"/>';
+    }));
+    out += '</g>' + (v ? '<text x="' + (W - R) + '" y="' + (T + 8) + '" text-anchor="end" id="ldreset">⟲ double-clic : vue auto</text>' : '');
+    svg.innerHTML = out;
+    // legend + info
+    const lg = s => '<span class="lgc" style="background:' + SLOTC[s].l + '"></span>' + s + (type === "P" ? ' charge <span class="lgc" style="background:' + SLOTC[s].u + ';margin-left:4px"></span>décharge' : "");
+    $("ldLegend").innerHTML = act.map(a => lg(a.s)).join(" &nbsp; ") + (type === "P" ? ' <span class="lgc" style="background:#8a93a0;margin-left:4px"></span>approche / retrait' : " · CSM, points sous 15 nm omis");
+    const f = (rec, i, j) => { const info = grainInfo(...indXY(i, j)); return {
+      "Indent": "i " + i + " j " + j + " · essai " + rec.t, "H corrigée": rec.Hcorr ? gpa(rec.Hcorr) + " GPa" + (rec.masked ? " (masqué)" : "") : "–", "Er corrigé": rec.Ercorr ? gpa(rec.Ercorr) + " GPa" : "–",
+      "H / Er bruts FT": (rec.H == null ? "–" : gpa(rec.H)) + " / " + (rec.Er == null ? "–" : gpa(rec.Er)) + " GPa", "h max / P max": (rec.hmax == null ? "–" : rec.hmax + " nm") + " / " + (rec.Pmax == null ? "–" : (rec.Pmax / 1000).toFixed(2) + " mN"),
+      "Δ contact m=2 − FT": rec.dcp == null ? "–" : rec.dcp.toFixed(1) + " nm · α usure " + (rec.alpha == null ? "–" : rec.alpha.toFixed(4)), "Grain": info && info.g ? "#" + info.g + " · H̄ " + gpa(info.mean) : "–" }; };
+    const cols = act.map(a => { const [i, j] = slots[a.s].split("_").map(Number); return [a.s, f(a.rec, i, j)]; });
+    const keys = Object.keys(cols[0][1]);
+    $("ldinfo").classList.toggle("two", cols.length === 2);
+    $("ldinfo").innerHTML = keys.map(k => "<dt>" + k + "</dt>" + cols.map(([s, o]) => '<dd class="' + s.toLowerCase() + '">' + o[k] + "</dd>").join("")).join("");
+    $("ldTxt").textContent = cols.length === 2 ? "comparaison A / B" : "cible : " + target;
+  }
+  // --- zoom / pan of the curve plot (TradingView-like): wheel = zoom around the cursor, drag in the plot = pan,
+  //     drag on the x axis = stretch x only, drag on the y axis = stretch y only, double-click = automatic bounds
+  const plotView = { P: null, H: null, E: null }; let plotCur = null;
+  function initPlotZoom() {
+    const svg = $("ld"); let drag = null;
+    const pt = ev => { const r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 300, (ev.clientY - r.top) / r.height * 190]; };
+    const zone = ([x, y]) => { const c = plotCur; if (!c) return null; if (y > c.H - c.B) return "x"; if (x < c.L) return "y"; if (x <= c.W - c.R && y >= c.T) return "xy"; return null; };
+    const data = ([x, y]) => { const c = plotCur; return [c.x0 + (x - c.L) / (c.W - c.L - c.R) * (c.x1 - c.x0), c.y1 - (y - c.T) / (c.H - c.T - c.B) * (c.y1 - c.y0)]; };
+    const cur = () => { const c = plotCur; return { x0: c.x0, x1: c.x1, y0: c.y0, y1: c.y1 }; };
+    const apply = v => { if (v.x1 - v.x0 > 1e-6 && v.y1 - v.y0 > 1e-9) { plotView[plotCur.type] = v; drawPlot(); } };
+    const scaleX = (v, f, ax) => { v.x0 = ax + (v.x0 - ax) * f; v.x1 = ax + (v.x1 - ax) * f; };
+    const scaleY = (v, f, ay) => { v.y0 = ay + (v.y0 - ay) * f; v.y1 = ay + (v.y1 - ay) * f; };
+    svg.addEventListener("wheel", ev => {
+      if (!plotCur) return; ev.preventDefault();
+      const p = pt(ev), z = zone(p); if (!z) return;
+      const f = Math.exp(ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.002)), [ax, ay] = data(p), v = cur();
+      if (z !== "y") scaleX(v, f, ax); if (z !== "x") scaleY(v, f, ay);
+      apply(v);
+    }, { passive: false });
+    svg.addEventListener("pointerdown", ev => {
+      if (!plotCur || ev.button !== 0) return; const p = pt(ev), z = zone(p); if (!z) return;
+      drag = { z, p0: p, v0: cur() }; svg.setPointerCapture(ev.pointerId); ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", ev => {
+      const c = plotCur; if (!c) return; const p = pt(ev);
+      if (!drag) { const z = zone(p); svg.style.cursor = z === "x" ? "ew-resize" : z === "y" ? "ns-resize" : z ? "grab" : ""; return; }
+      const v = { ...drag.v0 }, dx = p[0] - drag.p0[0], dy = p[1] - drag.p0[1];
+      if (drag.z === "xy") { const kx = (v.x1 - v.x0) / (c.W - c.L - c.R), ky = (v.y1 - v.y0) / (c.H - c.T - c.B); v.x0 -= dx * kx; v.x1 -= dx * kx; v.y0 += dy * ky; v.y1 += dy * ky; svg.style.cursor = "grabbing"; }
+      else if (drag.z === "x") scaleX(v, Math.exp(-dx / 80), drag.v0.x0);   // anchored on the left edge, like a price-chart time axis
+      else scaleY(v, Math.exp(dy / 80), drag.v0.y0);                       // anchored on the bottom edge
+      apply(v);
+    });
+    const end = ev => { if (drag) { drag = null; try { svg.releasePointerCapture(ev.pointerId); } catch (e) {} } };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+    svg.addEventListener("dblclick", () => { if (plotCur) { plotView[plotCur.type] = null; drawPlot(); } });
+  }
+  function loadLabels() {
+    const img = new Image(); img.onload = () => {
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, c.width, c.height).data; labels = new Uint16Array(c.width * c.height);
+      for (let i = 0, j = 0; i < labels.length; i++, j += 4) labels[i] = px[j] + 256 * px[j + 1];
+    }; img.src = "labels.png";
+  }
+  async function initGrid() {
+    try { grid = await (await fetch("grid.json")).json(); } catch (e) { console.warn("grid.json absent"); return; }
+    grid.gid = b64(grid.grain_id_b64, Uint16Array); grid.h = b64(grid.h_b64, Uint16Array);
+    grid.masked = b64(grid.masked_b64, Uint8Array); grid.gbdist = b64(grid.gbdist_b64, Uint16Array);
+    $("hlo").textContent = gpa(grid.h_range_mpa[0]); $("hhi").textContent = gpa(grid.h_range_mpa[1]);
+    const nCtx = layers.filter(L => L.group === "base" || L.group === "context").length;
+    addGridLayer("hmap", "hardness.png", nCtx, 0);              // above base/context, below hi-res tiles
+    addGridLayer("gedge", "grid_edge.png", layers.length + 1, 1);
+    try { gbv = await (await fetch("gb_vec.json")).json(); gbBase = gbv.polylines.map(([c, p]) => [c, p.slice()]); buildSvg(); loadLabels(); } catch (e) { console.warn("gb_vec.json absent", e); }
+    initEditor();
+    try { curves = await (await fetch("curves.json")).json(); buildIndents(); } catch (e) { console.warn("curves.json absent", e); }
+    applyGridVisibility(); showGrain(null);
+  }
+  const groupVisible = {};
+  const viewer = OpenSeadragon({
+    id: "osd", prefixUrl: "", showNavigationControl: false, showNavigator: true, navigatorPosition: "BOTTOM_RIGHT",
+    navigatorSizeRatio: 0.16, maxZoomPixelRatio: 8, minZoomImageRatio: 0.5, visibilityRatio: 0.3,
+    animationTime: 0.6, gestureSettingsMouse: { clickToZoom: false }, gestureSettingsTouch: { clickToZoom: false },
+    imageLoaderLimit: 6, crossOriginPolicy: false
+  });
+
+  function rect(L) {
+    let x = L.x, y = L.y;
+    const sh = tileShift[L.id]; if (sh) { x += sh[0] / pxUm; y += sh[1] / pxUm; }
+    if (!useCorr && isFinite(L.stageX_um)) {
+      x = MAPW / 2 + (L.stageX_um - X0) / pxUm - L.w / 2;
+      y = 1024 - (L.stageY_um - Y0) / pxUm - L.h / 2;
+    }
+    return { x, y, w: L.w, h: L.h };
+  }
+  const vpRect = L => { const r = rect(L); return new OpenSeadragon.Rect(r.x / MAPW, r.y / MAPW, r.w / MAPW, r.h / MAPW); };
+
+  function place(L) {
+    const r = rect(L);
+    if (L.item) L.item.setPosition(new OpenSeadragon.Point(r.x / MAPW, r.y / MAPW), true);
+    if (L.el) viewer.updateOverlay(L.el, vpRect(L));
+  }
+  function applyVisibility() {
+    const op = +$("op").value / 100;
+    layers.forEach(L => {
+      const vis = groupVisible[L.group] !== false;
+      if (L.item) L.item.setOpacity(vis ? (HIRES.has(L.group) ? op : 1) : 0);
+      if (L.el) L.el.style.display = (vis && showOutlines && HIRES.has(L.group)) ? "" : "none";
+    });
+    viewer.forceRedraw();
+  }
+  function select(L) {
+    selected = L;
+    document.querySelectorAll(".ol.sel, .tile.sel").forEach(e => e.classList.remove("sel"));
+    if (!L) { $("info").innerHTML = "<dt>Fichier</dt><dd>–</dd>"; if (ed.on) showTileInfo(); return; }
+    if (ed.on) setTimeout(showTileInfo, 0);
+    if (L.el) L.el.classList.add("sel");
+    const b = document.querySelector('.tile[data-id="' + CSS.escape(L.id) + '"]'); if (b) b.classList.add("sel");
+    const r = rect(L);
+    const rows = [["Fichier", L.file], ["Groupe", GROUP_LABEL[L.group] || L.group], ["HFW", L.hfw_um + " µm"], ["Pixel", (L.px_um * 1000).toFixed(1) + " nm"],
+      ["Tilt", L.tilt_deg + "°"], ["Détecteur", L.det + " (" + L.signal + ")"],
+      ["Platine", "X " + L.stageX_um.toFixed(2) + "  Y " + L.stageY_um.toFixed(2) + " µm  Z " + L.stageZ_mm.toFixed(3) + " mm"],
+      ["Carte", "x " + r.x.toFixed(1) + "  y " + r.y.toFixed(1) + " px  (" + (r.x * pxUm).toFixed(1) + ", " + (r.y * pxUm).toFixed(1) + " µm)"],
+      ["Date", L.date + " " + L.time]];
+    if (tileShift[L.id]) rows.push(["Décalage manuel", "Δx " + tileShift[L.id][0].toFixed(2) + "  Δy " + tileShift[L.id][1].toFixed(2) + " µm (édition)"]);
+    if (L.lattice_snap_um) rows.push(["Recalage réseau", "Δx " + L.lattice_snap_um[0].toFixed(2) + "  Δy " + L.lattice_snap_um[1].toFixed(2) + " µm (tuile translatée sur le réseau d'indents)" + (L.ambiguous ? " — ⚠ attribution ±1 colonne à confirmer" : "")]);
+    $("info").innerHTML = rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("");
+  }
+  function zoomTo(L) { select(L); viewer.viewport.fitBounds(vpRect(L).times(1).union(vpRect(L)), false); }
+
+  function buildUI() {
+    const groups = [...new Set(layers.map(L => L.group))];
+    $("groups").innerHTML = "";
+    groups.forEach(g => {
+      groupVisible[g] = true;
+      const n = layers.filter(L => L.group === g).length;
+      const lab = document.createElement("label"); lab.className = "row";
+      lab.innerHTML = '<input type="checkbox" checked id="g_' + g + '"><span class="sw" style="background:' + (GROUP_COLOR[g] || "#999") + '"></span>' + (GROUP_LABEL[g] || g) + '<span class="n">' + n + "</span>";
+      lab.querySelector("input").addEventListener("change", e => { groupVisible[g] = e.target.checked; applyVisibility(); });
+      $("groups").appendChild(lab);
+    });
+    buildList("");
+  }
+  function buildList(q) {
+    q = q.toLowerCase();
+    $("tiles").innerHTML = "";
+    layers.filter(L => !q || (L.file + " " + L.det + " " + L.tilt_deg + " " + L.group).toLowerCase().includes(q)).forEach(L => {
+      const b = document.createElement("button"); b.className = "tile"; b.dataset.id = L.id;
+      b.innerHTML = '<span class="sw" style="background:' + (GROUP_COLOR[L.group] || "#999") + '"></span><span class="nm">' + L.file + "</span><span class=\"n\" style=\"margin-left:auto;color:var(--muted);font:10px var(--mono)\">" + L.hfw_um + " µm</span>";
+      b.addEventListener("click", () => zoomTo(L));
+      $("tiles").appendChild(b);
+    });
+  }
+
+  function updateScale() {
+    const zoom = viewer.viewport.getZoom(true);
+    const pxPerMapPx = zoom * viewer.viewport.getContainerSize().x / MAPW;  // screen px per map px
+    const umPerScreenPx = pxUm / pxPerMapPx;
+    const targets = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
+    let um = targets[0]; for (const t of targets) { if (t / umPerScreenPx <= 160) um = t; }
+    const w = um / umPerScreenPx;
+    $("scale").querySelector(".bar").style.width = w.toFixed(0) + "px";
+    $("scaleTxt").textContent = um + " µm";
+  }
+  function updateCoord(ev) {
+    const vp = viewer.viewport.pointFromPixel(ev.position, true);
+    const mx = vp.x * MAPW, my = vp.y * MAPW;
+    ed.mpos = [mx, my]; if (ed.newArc) drawHandles();
+    const sx = X0 + (mx - MAPW / 2) * pxUm, sy = Y0 - (my - 1024) * pxUm;
+    let txt = "carte " + (mx * pxUm).toFixed(1) + ", " + (my * pxUm).toFixed(1) + " µm  ·  platine X " + sx.toFixed(2) + "  Y " + sy.toFixed(2) + " µm";
+    if (grid) {
+      const info = grainInfo(mx, my);
+      txt += "\n" + (info ? (info.g ? "grain #" + info.g + "  H̄ " + gpa(info.mean) + " GPa (n " + info.n + ")" : "hors carte EBSD") + "  ·  indent H " + gpa(info.h) + " GPa" : "hors grille d'indents");
+      if (!pinned) showGrain(info, true);
+    }
+    $("coord").textContent = txt;
+  }
+  function clickGrain(ev) {
+    if (!grid || !ev.quick || ed.on) return;
+    const vp = viewer.viewport.pointFromPixel(ev.position, true), info = grainInfo(vp.x * MAPW, vp.y * MAPW);
+    if (indPts.length && $("indm").checked) { const p = nearestIndent(vp.x * MAPW, vp.y * MAPW, 0.9); if (p) { if (p.has) showCurve(p.key, ev.shift ? "B" : null); else $("ldTxt").textContent = "indent " + p.key.replace("_", ",") + " : courbe non embarquée (hors marge ±1 indent) — à régénérer"; return; } }
+    if (pinned || !info) { pinned = null; $("pinTxt").textContent = ""; showGrain(info); return; }
+    pinned = info; $("pinTxt").textContent = "épinglé · clic pour libérer"; showGrain(pinned);
+  }
+
+
+  // ===================== Édition : joints de grains + translation des tuiles, configurations persistantes =====================
+  let gbBase = null;                       // polylines as published (reference for diffs / reset)
+  const ed = { on: false, mode: "gb", drag: null, undo: [], redo: [], newArc: null, cfgId: null, dirty: false, mpos: null };
+  let edSvg = null, store = null;
+  const tolMap = () => 8 / (viewer.viewport.getZoom(true) * viewer.viewport.getContainerSize().x / MAPW);   // 8 screen px in map px
+  const mapPt = ev => { const v = viewer.viewport.pointFromPixel(ev.position, true); return [v.x * MAPW, v.y * MAPW]; };
+  const isJunction = (a, k) => { const pts = gbv.polylines[a][1]; return k === 0 || k === pts.length / 2 - 1; };
+  function nearestVertex(mx, my, tol) {
+    let best = null, bd = tol * tol;
+    gbv.polylines.forEach(([c, pts], a) => { for (let k = 0; k < pts.length; k += 2) { const d = (pts[k] - mx) ** 2 + (pts[k + 1] - my) ** 2; if (d < bd) { bd = d; best = [a, k >> 1]; } } });
+    return best;
+  }
+  function nearestSegment(mx, my, tol) {   // -> {a, k (segment start vertex), x, y (projection)}
+    let best = null, bd = tol * tol;
+    gbv.polylines.forEach(([c, pts], a) => { for (let k = 0; k + 3 < pts.length; k += 2) {
+      const x1 = pts[k], y1 = pts[k + 1], x2 = pts[k + 2], y2 = pts[k + 3], dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1e-9;
+      let t = ((mx - x1) * dx + (my - y1) * dy) / l2; t = Math.max(0, Math.min(1, t));
+      const px = x1 + t * dx, py = y1 + t * dy, d = (px - mx) ** 2 + (py - my) ** 2;
+      if (d < bd) { bd = d; best = { a, k: k >> 1, x: px, y: py }; } } });
+    return best;
+  }
+  function drawHandles() {
+    if (!edSvg) {
+      const b = grid.box, NS = "http://www.w3.org/2000/svg";
+      edSvg = document.createElementNS(NS, "svg"); edSvg.id = "edsvg";
+      edSvg.setAttribute("viewBox", b.x + " " + b.y + " " + b.w + " " + b.h); edSvg.setAttribute("preserveAspectRatio", "none");
+      ["v", "vj", "sel", "nw"].forEach(c => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", c); edSvg.appendChild(p); });
+      viewer.addOverlay({ element: edSvg, location: new OpenSeadragon.Rect(b.x / MAPW, b.y / MAPW, b.w / MAPW, b.h / MAPW) });
+    }
+    const v = [], vj = [];
+    gbv.polylines.forEach(([c, pts]) => { const n = pts.length; for (let k = 0; k < n; k += 2) (k === 0 || k === n - 2 ? vj : v).push("M" + pts[k] + " " + pts[k + 1] + "h0"); });
+    const ps = edSvg.querySelectorAll("path");
+    ps[0].setAttribute("d", v.join("")); ps[1].setAttribute("d", vj.join(""));
+    let sel = ""; if (ed.drag && ed.drag.kind === "v") { const p = gbv.polylines[ed.drag.a][1]; sel = "M" + p[ed.drag.k * 2] + " " + p[ed.drag.k * 2 + 1] + "h0"; }
+    ps[2].setAttribute("d", sel);
+    let nw = ""; if (ed.newArc) { nw = "M" + ed.newArc[0] + " " + ed.newArc[1]; for (let k = 2; k < ed.newArc.length; k += 2) nw += "L" + ed.newArc[k] + " " + ed.newArc[k + 1]; if (ed.mpos) nw += "L" + ed.mpos[0] + " " + ed.mpos[1]; }
+    ps[3].setAttribute("d", nw);
+  }
+  function snapshot() { return { gb: gbv.polylines.map(([c, p]) => [c, p.slice()]), tiles: JSON.parse(JSON.stringify(tileShift)) }; }
+  function restore(snap) {
+    gbv.polylines = snap.gb.map(([c, p]) => [c, p.slice()]); tileShift = JSON.parse(JSON.stringify(snap.tiles));
+    redrawGb(); layers.forEach(place); viewer.forceRedraw(); if (selected) select(selected); showTileInfo(); if (curves) buildIndents();
+  }
+  function pushUndo() { ed.undo.push(snapshot()); if (ed.undo.length > 60) ed.undo.shift(); ed.redo = []; }
+  function changed() { ed.dirty = true; cfgStatus(); scheduleDraft(); }
+  function undo() { if (!ed.undo.length) return; ed.redo.push(snapshot()); restore(ed.undo.pop()); changed(); }
+  function redo() { if (!ed.redo.length) return; ed.undo.push(snapshot()); restore(ed.redo.pop()); changed(); }
+  // --- state <-> compact diff against the published data ---
+  const r2 = v => Math.round(v * 100) / 100;
+  function stateDiff() {
+    const gb = {}, gbNew = [];
+    gbv.polylines.forEach(([c, p], a) => {
+      if (a >= gbBase.length) { if (p.length >= 4) gbNew.push([c, p.map(r2)]); return; }
+      const [c0, p0] = gbBase[a];
+      if (c !== c0 || p.length !== p0.length || p.some((v, i) => Math.abs(v - p0[i]) > 0.005)) gb[a] = [c, p.map(r2)];
+    });
+    const tiles = {}; for (const id in tileShift) if (tileShift[id][0] || tileShift[id][1]) tiles[id] = tileShift[id].map(v => Math.round(v * 1000) / 1000);
+    return { gb, gbNew, tiles };
+  }
+  function applyDiff(d) {
+    gbv.polylines = gbBase.map(([c, p]) => [c, p.slice()]);
+    for (const a in (d.gb || {})) { const e = d.gb[a]; if (+a < gbv.polylines.length) gbv.polylines[+a] = [e[0], e[1].slice()]; }
+    (d.gbNew || []).forEach(e => gbv.polylines.push([e[0], e[1].slice()]));
+    tileShift = {}; for (const id in (d.tiles || {})) tileShift[id] = d.tiles[id].slice();
+    redrawGb(); layers.forEach(place); viewer.forceRedraw(); if (selected) select(selected); showTileInfo(); if (curves) buildIndents();
+  }
+  const nEdits = d => Object.keys(d.gb).length + d.gbNew.length + Object.keys(d.tiles).length;
+  // --- mouse interaction on the map ---
+  function edPress(ev) {
+    if (!ed.on || !gbv) return;
+    const [mx, my] = mapPt(ev), tol = tolMap();
+    if (ed.mode === "gb") {
+      if (ev.originalEvent && (ev.originalEvent.altKey || ev.originalEvent.ctrlKey || ev.originalEvent.metaKey)) return;
+      const hit = nearestVertex(mx, my, tol); if (!hit) return;
+      const [a, k] = hit, pts = gbv.polylines[a][1], x = pts[2 * k], y = pts[2 * k + 1];
+      // vertices of other arcs sharing this junction move with it
+      const anchors = [[a, k]];
+      if (isJunction(a, k)) gbv.polylines.forEach(([c, p], b) => { if (b === a) return; [0, p.length / 2 - 1].forEach(q => { if (Math.abs(p[2 * q] - x) < 1e-6 && Math.abs(p[2 * q + 1] - y) < 1e-6) anchors.push([b, q]); }); });
+      pushUndo();
+      ed.drag = { kind: "v", a, k, anchors, start: anchors.map(([b, q]) => gbv.polylines[b][1].slice()), x0: x, y0: y, moved: false };
+    } else {
+      // press on a hi-res tile: select it (smallest visible tile under the cursor) and drag it
+      const inside = L => { const r = rect(L); return mx >= r.x && my >= r.y && mx <= r.x + r.w && my <= r.y + r.h; };
+      let L = selected && HIRES.has(selected.group) && inside(selected) ? selected : null;
+      if (!L) { const c = layers.filter(L => HIRES.has(L.group) && groupVisible[L.group] !== false && inside(L)).sort((a, b) => a.w * a.h - b.w * b.h); if (!c.length) return; L = c[0]; select(L); }
+      pushUndo(); ed.drag = { kind: "t", L, moved: false };
+    }
+    ev.preventDefaultAction = true;
+  }
+  function edDrag(ev) {
+    if (!ed.drag) return;
+    ev.preventDefaultAction = true;
+    const dm = viewer.viewport.deltaPointsFromPixels(ev.delta, true), dx = dm.x * MAPW, dy = dm.y * MAPW;
+    ed.drag.moved = true;
+    if (ed.drag.kind === "t") {
+      const id = ed.drag.L.id, s = tileShift[id] || [0, 0]; tileShift[id] = [s[0] + dx * pxUm, s[1] + dy * pxUm];
+      place(ed.drag.L); viewer.forceRedraw(); showTileInfo(); return;
+    }
+    const D = ed.drag; D.x0 += dx; D.y0 += dy;
+    const sigma = +$("edr").value / 10 / pxUm;   // µm -> map px
+    D.anchors.forEach(([b, q], n) => {
+      const p0 = D.start[n], p = gbv.polylines[b][1], N = p0.length / 2, tx = D.x0 - p0[2 * q], ty = D.y0 - p0[2 * q + 1];
+      // along-arc distance from the anchor, gaussian weight; endpoints pinned unless they are the anchor
+      const s = new Float64Array(N); for (let i = q + 1; i < N; i++) s[i] = s[i - 1] + Math.hypot(p0[2 * i] - p0[2 * i - 2], p0[2 * i + 1] - p0[2 * i - 1]);
+      for (let i = q - 1; i >= 0; i--) s[i] = s[i + 1] + Math.hypot(p0[2 * i] - p0[2 * i + 2], p0[2 * i + 1] - p0[2 * i + 3]);
+      for (let i = 0; i < N; i++) {
+        let w = i === q ? 1 : sigma > 0 ? Math.exp(-0.5 * (s[i] / sigma) ** 2) : 0;
+        if (i !== q && (i === 0 || i === N - 1)) w = 0;
+        p[2 * i] = p0[2 * i] + w * tx; p[2 * i + 1] = p0[2 * i + 1] + w * ty;
+      }
+    });
+    redrawGb();
+  }
+  function edRelease() {
+    if (!ed.drag) return;
+    const moved = ed.drag.moved; ed.drag = null;
+    if (moved) { changed(); if (ed.mode === "tile" && curves) buildIndents(); } else ed.undo.pop();
+    if (ed.mode === "gb") drawHandles();
+  }
+  function edClick(ev) {
+    if (!ed.on || ed.mode !== "gb" || !ev.quick || !gbv) return;
+    const [mx, my] = mapPt(ev), tol = tolMap(), oe = ev.originalEvent || {};
+    if (oe.altKey) {   // delete vertex (not a junction)
+      const hit = nearestVertex(mx, my, tol); if (!hit) return; const [a, k] = hit;
+      if (isJunction(a, k)) { cfgStatus("une jonction ne se supprime pas (supprimez le joint avec Suppr)"); return; }
+      pushUndo(); gbv.polylines[a][1].splice(2 * k, 2); redrawGb(); changed();
+    } else if (oe.ctrlKey || oe.metaKey) {   // new arc, point by point
+      if (!ed.newArc) ed.newArc = [];
+      const v = nearestVertex(mx, my, tol);   // snap onto an existing vertex when close (junction)
+      if (v) { const p = gbv.polylines[v[0]][1]; ed.newArc.push(p[2 * v[1]], p[2 * v[1] + 1]); } else ed.newArc.push(mx, my);
+      drawHandles(); cfgStatus("nouveau joint : " + ed.newArc.length / 2 + " point(s) — Entrée pour terminer, Échap pour abandonner");
+    }
+  }
+  function edDblClick(ev) {
+    if (!ed.on || ed.mode !== "gb" || !gbv) return;
+    const [mx, my] = mapPt(ev), seg = nearestSegment(mx, my, tolMap()); if (!seg) return;
+    pushUndo(); gbv.polylines[seg.a][1].splice(2 * seg.k + 2, 0, seg.x, seg.y); redrawGb(); changed();
+  }
+  function edKey(e) {
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "z") { e.shiftKey ? redo() : undo(); return true; }
+    if (ed.mode === "gb") {
+      if (k === "enter" && ed.newArc) { if (ed.newArc.length >= 4) { pushUndo(); gbv.polylines.push([0, ed.newArc]); } ed.newArc = null; redrawGb(); changed(); return true; }
+      if (k === "escape" && ed.newArc) { ed.newArc = null; drawHandles(); cfgStatus(); return true; }
+      if (!ed.mpos) return false;
+      if (k === "t") { const s = nearestSegment(ed.mpos[0], ed.mpos[1], tolMap() * 1.5); if (s) { pushUndo(); gbv.polylines[s.a][0] = 1 - gbv.polylines[s.a][0]; redrawGb(); changed(); } return true; }
+      if (k === "delete" || k === "backspace") { const s = nearestSegment(ed.mpos[0], ed.mpos[1], tolMap() * 1.5); if (s) { pushUndo(); gbv.polylines[s.a][1] = []; redrawGb(); changed(); } return true; }
+      return false;
+    }
+    if (selected && HIRES.has(selected.group) && k.startsWith("arrow")) {
+      const st = e.shiftKey ? 1 : 0.1, s = tileShift[selected.id] || [0, 0];
+      if (k === "arrowleft") s[0] -= st; else if (k === "arrowright") s[0] += st; else if (k === "arrowup") s[1] -= st; else s[1] += st;
+      pushUndo(); tileShift[selected.id] = s; place(selected); viewer.forceRedraw(); showTileInfo(); select(selected); changed(); if (curves) buildIndents(); return true;
+    }
+    return false;
+  }
+  function showTileInfo() {
+    if (!selected || !HIRES.has(selected.group)) { $("edtinfo").innerHTML = "<dt>Tuile</dt><dd>aucune sélection</dd>"; return; }
+    const s = tileShift[selected.id] || [0, 0], ti = curves ? tileIndents(selected) : [], nc = ti.filter(([i, j]) => curves.indents[i + "_" + j]).length;
+    $("edtinfo").innerHTML = "<dt>Tuile</dt><dd>" + selected.id.replace("in718-nano-1080C5min_", "") + "</dd><dt>Décalage</dt><dd>Δx " + s[0].toFixed(2) + "  Δy " + s[1].toFixed(2) + " µm</dd><dt>Indents</dt><dd>" + ti.length + " sous la tuile, " + nc + " avec courbe</dd>";
+  }
+  function setEdit(on) {
+    ed.on = on; $("edsec").hidden = !on; ed.newArc = null; ed.drag = null;
+    $("map").classList.toggle("ed-gb", on && ed.mode === "gb"); $("map").classList.toggle("ed-tile", on && ed.mode === "tile");
+    $("edgb").hidden = ed.mode !== "gb"; $("edtile").hidden = ed.mode !== "tile";
+    if (on && ed.mode === "gb" && gbv) drawHandles();
+    if (edSvg) edSvg.style.display = on && ed.mode === "gb" ? "" : "none";
+    if (on && ed.mode === "tile") showTileInfo();
+    cfgStatus();
+  }
+  // --- persistence: artifact database (owner / editors), localStorage mirror, JSON export/import ---
+  const LS = "semcarto.configs.v1";
+  function lsRead() { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }
+  function lsWrite(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
+  let cfgs = {};   // id -> {name, ts, diff}
+  async function initStore() {
+    store = { db: null, write: false };
+    try { if (window.claude && claude.use) store.db = await claude.use("db"); } catch (e) { store.db = null; }
+    if (store.db) {
+      try { const u = await claude.use("user"); store.write = u ? ((await u.can("data.write")) !== false) : false; } catch (e) { store.write = true; }
+      try {
+        store.db.collection("configs").onSnapshot(snap => {
+          cfgs = {}; snap.docs.forEach(d => { const o = d.data(); if (o && o.diff) cfgs[d.id] = o; });
+          renderCfgs(); lsWrite(cfgs);
+          if (!booted) { booted = true; loadDefault(); }
+        }, e => { console.warn("db", e); cfgs = lsRead(); renderCfgs(); });
+      } catch (e) { store.db = null; }
+    }
+    if (!store.db) {   // static hosting (GitHub Pages, Zenodo copy): configurations shipped in configs.json win over this browser's copy of the same id
+      let pub = {};
+      try { const r = await fetch("configs.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); for (const id in (j.configs || {})) if (j.configs[id] && j.configs[id].diff) pub[id] = j.configs[id]; } } catch (e) { console.warn("configs.json absent", e); }
+      cfgs = Object.assign(lsRead(), pub); renderCfgs(); loadDefault();
+    }
+  }
+  let booted = false;
+  const defaultId = () => Object.keys(cfgs).find(id => id !== "draft" && cfgs[id].isDefault) || Object.keys(cfgs).find(id => id !== "draft" && /^latest$/i.test((cfgs[id].name || "").trim()));
+  function loadDefault() {   // at startup only: starred configuration (or one named "latest"), else the automatic draft
+    if (ed.dirty || ed.undo.length) return;
+    const id = defaultId();
+    if (id) { applyDiff(cfgs[id].diff); ed.cfgId = id; ed.dirty = false; $("cfgname").value = cfgs[id].name; renderCfgs(); cfgStatus("configuration par défaut chargée"); return; }
+    const dr = cfgs.draft; if (dr && nEdits(dr.diff)) { applyDiff(dr.diff); cfgStatus("brouillon automatique rechargé (" + nEdits(dr.diff) + " modif.)"); }
+  }
+  async function setDefault(id) {
+    for (const k in cfgs) if (k !== "draft" && (k === id) !== !!cfgs[k].isDefault) { cfgs[k].isDefault = k === id; if (!cfgs[k].isDefault) delete cfgs[k].isDefault; await putCfg(k, cfgs[k]); }
+    renderCfgs(); cfgStatus(id ? "« " + cfgs[id].name + " » sera chargée à l'ouverture" : "plus de configuration par défaut");
+  }
+  async function putCfg(id, doc) {
+    cfgs[id] = doc; lsWrite(cfgs); renderCfgs();
+    if (store && store.db) { try { await store.db.doc("configs/" + id).set(doc); return true; } catch (e) { console.warn("écriture db refusée", e); cfgStatus("base de l'artefact en lecture seule : sauvegarde locale au navigateur seulement (exportez en JSON)"); return false; } }
+    return false;
+  }
+  async function delCfg(id) {
+    delete cfgs[id]; lsWrite(cfgs); renderCfgs(); if (ed.cfgId === id) ed.cfgId = null;
+    if (store && store.db) { try { await store.db.doc("configs/" + id).delete(); } catch (e) { console.warn(e); } }
+  }
+  let draftTimer = null;
+  function scheduleDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(() => putCfg("draft", { name: "brouillon automatique", ts: Date.now(), diff: stateDiff() }), 1500); }
+  function cfgStatus(msg) {
+    const d = stateDiff(), n = nEdits(d);
+    const base = n ? n + " modification(s) : " + Object.keys(d.gb).length + " joint(s), " + d.gbNew.length + " nouveau(x), " + Object.keys(d.tiles).length + " tuile(s)" : "aucune modification";
+    $("cfgstat").textContent = (msg ? msg + " · " : "") + base + (ed.cfgId && cfgs[ed.cfgId] ? " · chargé : " + cfgs[ed.cfgId].name : "") + (ed.dirty ? " · non enregistré (brouillon auto)" : "");
+    $("cfgstat").classList.toggle("dirty", ed.dirty);
+  }
+  function armConfirm(btn, label, fn) {   // first click arms the button for 4 s, second click runs the action
+    if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = btn.dataset.orig; fn(); return; }
+    btn.dataset.orig = btn.textContent; btn.textContent = label; btn.style.borderColor = "var(--tilt)";
+    btn.dataset.armed = setTimeout(() => { delete btn.dataset.armed; btn.textContent = btn.dataset.orig; btn.style.borderColor = ""; }, 4000);
+  }
+  function renderCfgs() {
+    const ids = Object.keys(cfgs).filter(id => id !== "draft").sort((a, b) => (cfgs[b].ts || 0) - (cfgs[a].ts || 0));
+    $("cfglist").innerHTML = ids.length ? "" : '<p class="note">aucune configuration enregistrée</p>';
+    ids.forEach(id => {
+      const c = cfgs[id], row = document.createElement("div"); row.className = "cfg" + (ed.cfgId === id ? " cur" : "");
+      const isDef = defaultId() === id;
+      row.innerHTML = '<button data-a="def" title="charger par défaut à l\'ouverture">' + (isDef ? "★" : "☆") + '</button><span class="nm"></span><span class="dt">' + new Date(c.ts).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) + " · " + nEdits(c.diff) + '</span><button data-a="load">Charger</button><button data-a="del" title="supprimer">×</button>';
+      row.querySelector(".nm").textContent = c.name;
+      row.querySelector('[data-a="def"]').addEventListener("click", () => setDefault(isDef ? null : id));
+      row.querySelector('[data-a="load"]').addEventListener("click", () => { pushUndo(); applyDiff(c.diff); ed.cfgId = id; ed.dirty = false; $("cfgname").value = c.name; renderCfgs(); cfgStatus("configuration chargée"); });
+      row.querySelector('[data-a="del"]').addEventListener("click", ev => armConfirm(ev.currentTarget, "supprimer ?", () => delCfg(id)));
+      $("cfglist").appendChild(row);
+    });
+  }
+  async function saveCfg() {
+    const name = $("cfgname").value.trim() || ("config " + new Date().toLocaleString("fr-FR")), diff = stateDiff();
+    const id = (ed.cfgId && cfgs[ed.cfgId] && cfgs[ed.cfgId].name === name) ? ed.cfgId : "c" + Date.now().toString(36);
+    const doc = { name, ts: Date.now(), diff }; if (cfgs[id] && cfgs[id].isDefault) doc.isDefault = true;
+    const ok = await putCfg(id, doc); ed.cfgId = id; ed.dirty = false; renderCfgs();
+    cfgStatus(ok ? "enregistré dans l'artefact" : "enregistré localement");
+  }
+  async function exportJson() {
+    const diff = stateDiff(), out = { source: "Carto SEM In718 1080C5min", exported: new Date().toISOString(), name: $("cfgname").value || null,
+      edits: diff, polylines: gbv.polylines.filter(([c, p]) => p.length >= 4).map(([c, p]) => [c, p.map(r2)]), classes: gbv.classes, box: gbv.box, units: "map px of H115-9_025 (0.236235 µm/px)",
+      tile_shift_um: diff.tiles };
+    const txt = JSON.stringify(out), fn = "gb_edits_" + new Date().toISOString().slice(0, 10) + ".json";
+    try { const dl = window.claude && claude.use ? await claude.use("downloads") : null; if (dl) { await dl.save({ filename: fn, data: txt }); return; } } catch (e) { console.warn(e); }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = fn; a.click();
+  }
+  function importJson(file) {
+    const rd = new FileReader(); rd.onload = () => { try { const o = JSON.parse(rd.result), d = o.edits || o; if (!d.gb && !d.tiles) throw 0; pushUndo(); applyDiff({ gb: d.gb || {}, gbNew: d.gbNew || [], tiles: d.tiles || {} }); ed.cfgId = null; changed(); cfgStatus("JSON importé"); } catch (e) { cfgStatus("fichier non reconnu"); } }; rd.readAsText(file);
+  }
+  function initEditor() {
+    if (!gbv) return;
+    viewer.addHandler("canvas-press", edPress); viewer.addHandler("canvas-drag", edDrag); viewer.addHandler("canvas-release", edRelease);
+    viewer.addHandler("canvas-click", edClick); viewer.addHandler("canvas-double-click", edDblClick);
+    $("edit").addEventListener("change", e => setEdit(e.target.checked));
+    document.querySelectorAll('input[name="em"]').forEach(r => r.addEventListener("change", e => { ed.mode = e.target.value; setEdit(ed.on); }));
+    $("edr").addEventListener("input", e => { $("edrv").textContent = (e.target.value / 10).toFixed(1) + " µm"; });
+    $("undo").addEventListener("click", undo); $("redo").addEventListener("click", redo);
+    $("edreset").addEventListener("click", ev => armConfirm(ev.currentTarget, "confirmer (Ctrl+Z annule)", () => { pushUndo(); applyDiff({}); ed.cfgId = null; changed(); }));
+    $("cfgsave").addEventListener("click", saveCfg); $("cfgname").addEventListener("keydown", e => { if (e.key === "Enter") saveCfg(); });
+    $("cfgexp").addEventListener("click", exportJson); $("cfgimp").addEventListener("click", () => $("cfgfile").click());
+    $("cfgfile").addEventListener("change", e => { if (e.target.files[0]) importJson(e.target.files[0]); e.target.value = ""; });
+    initStore(); cfgStatus();
+  }
+
+  async function init() {
+    let data;
+    try { data = await (await fetch("layers.json")).json(); }
+    catch (e) { $("mapInfo").textContent = "layers.json introuvable"; return; }
+    pxUm = data.map.px_um; X0 = data.map.X0; Y0 = data.map.Y0;
+    layers = data.layers.map(L => Object.assign({ item: null, el: null }, L));
+    $("mapInfo").textContent = layers.length + " couches · " + pxUm.toFixed(6) + " µm/px · carte 3072×2048 px (" + (3072 * pxUm).toFixed(0) + "×" + (2048 * pxUm).toFixed(0) + " µm)";
+    buildUI();
+    let pending = layers.length;
+    $("status").hidden = false; $("status").textContent = "Chargement 0/" + layers.length;
+    layers.forEach((L, i) => {
+      const r = rect(L);
+      viewer.addTiledImage({
+        tileSource: { type: "image", url: L.img, buildPyramid: true, crossOriginPolicy: false },
+        x: r.x / MAPW, y: r.y / MAPW, width: r.w / MAPW, index: i,
+        success: ev => { L.item = ev.item; pending--; $("status").textContent = "Chargement " + (layers.length - pending) + "/" + layers.length; if (!pending) { $("status").hidden = true; applyVisibility(); const b = layers.find(L => L.group === "base"); if (b) viewer.viewport.fitBounds(vpRect(b), true); } },
+        error: () => { pending--; console.warn("échec", L.id); if (!pending) $("status").hidden = true; }
+      });
+      if (HIRES.has(L.group)) {
+        const el = document.createElement("div"); el.className = "ol"; el.style.setProperty("--c", GROUP_COLOR[L.group]);
+        el.innerHTML = "<span>" + L.id.replace("in718-nano-1080C5min_", "") + "</span>";
+        el.addEventListener("click", ev => { ev.stopPropagation(); select(L); });
+        viewer.addOverlay({ element: el, location: vpRect(L) });
+        L.el = el;
+      }
+    });
+    const base = layers.find(L => L.group === "base");
+    viewer.addHandler("open", () => { viewer.viewport.fitBounds(vpRect(base), true); });
+    viewer.addHandler("animation", updateScale);
+    viewer.addHandler("resize", updateScale);
+    new OpenSeadragon.MouseTracker({ element: viewer.container, moveHandler: updateCoord }).setTracking(true);
+    viewer.addHandler("canvas-click", clickGrain);
+    setTimeout(updateScale, 500);
+    initGrid();
+  }
+
+  $("op").addEventListener("input", e => { $("opv").textContent = e.target.value + " %"; applyVisibility(); });
+  $("outlines").addEventListener("change", e => { showOutlines = e.target.checked; applyVisibility(); });
+  $("corr").addEventListener("change", e => { useCorr = e.target.checked; layers.forEach(place); viewer.forceRedraw(); if (selected) select(selected); if (curves) buildIndents(); });
+  ["gb", "hmap", "gedge", "indm", "allm"].forEach(id => $(id).addEventListener("change", applyGridVisibility));
+  $("dw").addEventListener("input", e => { $("dwv").textContent = e.target.value + " px"; applyGridVisibility(); });
+  $("slotA").addEventListener("click", () => setTarget("A")); $("slotB").addEventListener("click", () => setTarget("B"));
+  $("clrB").addEventListener("click", () => { setSlot("B", null); setTarget("A"); });
+  document.querySelectorAll('input[name="pt"]').forEach(r => r.addEventListener("change", drawPlot)); $("rawc").addEventListener("change", drawPlot); initPlotZoom();
+  $("hop").addEventListener("input", e => { $("hopv").textContent = e.target.value + " %"; applyGridVisibility(); });
+  $("gbw").addEventListener("input", e => { $("gbwv").textContent = (e.target.value / 10).toFixed(1) + " px"; applyGridVisibility(); });
+  $("fit").addEventListener("click", () => viewer.viewport.goHome());
+  $("fitBase").addEventListener("click", () => { const b = layers.find(L => L.group === "base"); if (b) viewer.viewport.fitBounds(vpRect(b)); });
+  $("filter").addEventListener("input", e => buildList(e.target.value));
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    const k = e.key.toLowerCase();
+    if (k === "e") { $("edit").checked = !$("edit").checked; $("edit").dispatchEvent(new Event("change")); }
+    else if (k === "f") viewer.viewport.goHome();
+    else if (k === "o") { $("outlines").checked = !$("outlines").checked; $("outlines").dispatchEvent(new Event("change")); }
+    else if (k === "c") { $("corr").checked = !$("corr").checked; $("corr").dispatchEvent(new Event("change")); }
+    else if (k === "g") { $("gb").checked = !$("gb").checked; applyGridVisibility(); }
+    else if (k === "d") { $("hmap").checked = !$("hmap").checked; applyGridVisibility(); }
+    else if (k === "i") { $("indm").checked = !$("indm").checked; applyGridVisibility(); }
+    else if (k === "j") { $("allm").checked = !$("allm").checked; applyGridVisibility(); }
+    else if (k === "h") { const g = $("g_se_tilt"); if (g) { g.checked = !g.checked; g.dispatchEvent(new Event("change")); } }
+    else if (k === "escape") select(null);
+  });
+  document.addEventListener("keydown", e => { if (ed.on && e.target.tagName !== "INPUT" && edKey(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  init();
+})();
+</script>
+
+</body></html>

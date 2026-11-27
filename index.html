@@ -246,7 +246,13 @@
     if (svgEl) { svgEl.style.display = $("gb").checked ? "" : "none"; svgEl.style.setProperty("--sw", (+$("gbw").value / 10) + "px"); }
     if (indSvg) indSvg.style.display = $("indm").checked ? "" : "none";
     if (!allSvg && $("allm").checked && grid) buildAllDots();
-    if (allSvg) { allSvg.style.display = $("allm").checked ? "" : "none"; allSvg.style.setProperty("--dw", $("dw").value + "px"); }
+    if (allSvg) {   // the 90 000-dot overlay is detached from the viewer when hidden: a hidden-but-attached SVG of this size left ghost dots in Chrome
+      const on = $("allm").checked, b = grid.box;
+      if (on && !allAttached) viewer.addOverlay({ element: allSvg, location: new OpenSeadragon.Rect(b.x / MAPW, b.y / MAPW, b.w / MAPW, b.h / MAPW) });
+      if (!on && allAttached) viewer.removeOverlay(allSvg);
+      allAttached = on;
+      allSvg.style.display = on ? "" : "none"; allSvg.style.setProperty("--dw", $("dw").value + "px");
+    }
     viewer.forceRedraw();
   }
   function buildSvg() {
@@ -263,7 +269,7 @@
     const ps = svgEl.querySelectorAll("path"); ps[0].setAttribute("d", d[0].join("")); ps[1].setAttribute("d", d[1].join(""));
     if (ed.on && ed.mode === "gb") drawHandles();
   }
-  let allSvg = null;
+  let allSvg = null, allAttached = false;
   function buildAllDots() {   // one SVG path with 90 000 zero-length round-capped segments at the predicted indent positions
     const b = grid.box, NS = "http://www.w3.org/2000/svg";
     allSvg = document.createElementNS(NS, "svg"); allSvg.id = "allsvg";
@@ -271,8 +277,7 @@
     const parts = [];
     for (let i = 0; i < 300; i++) for (let j = 0; j < 300; j++) { const [x, y] = indXY(i, j); parts.push("M" + x.toFixed(2) + " " + y.toFixed(2) + "h0"); }
     const p = document.createElementNS(NS, "path"); p.setAttribute("d", parts.join("")); allSvg.appendChild(p);
-    allSvg.style.display = "none";
-    viewer.addOverlay({ element: allSvg, location: new OpenSeadragon.Rect(b.x / MAPW, b.y / MAPW, b.w / MAPW, b.h / MAPW) });
+    allSvg.style.display = "none";   // attached by applyGridVisibility when the box is checked
   }
   function tileIndents(L) {   // lattice indents whose centre lies inside the tile at its current position
     const R = rect(L), out = [], [ci, cj] = gridIJ(R.x + R.w / 2, R.y + R.h / 2) || [150, 150], n = Math.ceil(Math.max(R.w, R.h) / 8.3 / 2) + 2;

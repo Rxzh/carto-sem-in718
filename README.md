@@ -4,7 +4,7 @@ Interactive map of a 300 × 300 nanoindentation grid (2 µm pitch, 90 000 CSM te
 BSE / SE overview and high-resolution tiles, EBSD grain and Σ3 twin boundaries registered on the SEM images, corrected hardness map,
 and load–displacement, H–h and Er–h curves of the 1 417 indents inside the high-resolution tiles.
 
-**Live page:** see the GitHub Pages link of this repository. Working copy (with shared editing): https://claude.ai/artifact/DwAa4wLCoCLtWKDrwPCiGX
+**Live page:** https://rxzh.github.io/carto-sem-in718/ Working copy (with shared editing): https://claude.ai/artifact/DwAa4wLCoCLtWKDrwPCiGX
 
 ## Data processing (summary)
 

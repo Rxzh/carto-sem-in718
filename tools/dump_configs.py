@@ -9,6 +9,6 @@ for f in sorted((src / "configs").glob("*.json")):
     if f.stem == "draft" or not isinstance(d, dict) or "diff" not in d: continue
     out[f.stem] = {k: d[k] for k in ("name", "ts", "diff", "isDefault") if k in d}
 dst = pathlib.Path(__file__).resolve().parent.parent / "configs.json"
-dst.write_text(json.dumps({"source": "artifact DB collection 'configs' of https://claude.ai/artifact/DwAa4wLCoCLtWKDrwPCiGX",
+dst.write_text(json.dumps({"source": "artifact DB collection 'configs' (working copy)",
                            "dumped": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "configs": out}, ensure_ascii=False, separators=(",", ":")))
 for k, v in out.items(): print(k, v["name"], datetime.datetime.fromtimestamp(v["ts"] / 1000), len(v["diff"]["gb"]), "arcs", len(v["diff"]["tiles"]), "tiles", "★" if v.get("isDefault") else "")

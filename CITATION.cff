@@ -8,5 +8,4 @@ authors:
     affiliation: "Mines Paris – PSL"
   # TODO: add co-authors before the first Zenodo release
 # TODO: license (e.g. CC-BY-4.0) to be chosen before the first Zenodo release
-repository-artifact: "https://claude.ai/artifact/DwAa4wLCoCLtWKDrwPCiGX"
 keywords: [nanoindentation, Inconel 718, EBSD, grain boundaries, SEM, hardness mapping]

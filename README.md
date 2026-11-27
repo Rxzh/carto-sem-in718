@@ -4,7 +4,7 @@ Interactive map of a 300 × 300 nanoindentation grid (2 µm pitch, 90 000 CSM te
 BSE / SE overview and high-resolution tiles, EBSD grain and Σ3 twin boundaries registered on the SEM images, corrected hardness map,
 and load–displacement, H–h and Er–h curves of the 1 417 indents inside the high-resolution tiles.
 
-**Live page:** https://rxzh.github.io/carto-sem-in718/ Working copy (with shared editing): https://claude.ai/artifact/DwAa4wLCoCLtWKDrwPCiGX
+**Live page:** https://rxzh.github.io/carto-sem-in718/
 
 ## Data processing (summary)
 
@@ -32,7 +32,8 @@ Open locally with any static server, e.g. `python3 -m http.server` in this folde
 ## Editing outside claude.ai
 
 The edit mode (key E) works here too, but saves only in the visitor's browser. Use “Exporter JSON” to share an edit.
-Shared, persistent configurations live in the claude.ai working copy; they reach this repository at each sync.
+Shared, persistent configurations live in the private working copy; they reach this repository at each sync.
+A visitor's own save under the id of a shipped configuration (e.g. re-saving `latest`) is replaced by the shipped one on reload: save under a new name.
 
 ## Sync procedure (claude.ai artifact ⇄ this repository)
 

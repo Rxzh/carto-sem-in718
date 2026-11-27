@@ -141,7 +141,7 @@
         <p class="note">Glisser un sommet (blanc) : déplace le joint avec un lissage gaussien de ce rayon ; les jonctions (orange) sont fixes sauf si on les glisse. <b>Double-clic</b> sur un joint : ajoute un sommet. <b>Alt+clic</b> sur un sommet : le supprime. <b>T</b> : général ↔ macle pour le joint sous le curseur. <b>Suppr</b> : supprime le joint sous le curseur. <b>Ctrl+clic</b> (⌘) : trace un nouveau joint point par point, <b>Entrée</b> termine, <b>Échap</b> abandonne.</p>
       </div>
       <div id="edtile" hidden>
-        <p class="note">Appuyer sur une tuile et la glisser à la souris pour l'aligner sur les points bleus (<kbd>J</kbd>) ; <b>flèches</b> : 0,1 µm, <b>Maj+flèches</b> : 1 µm. Le décalage s'ajoute au recalage automatique et est affiché dans « Tuile sélectionnée ». Les cercles d'indents sont réattribués à chaque déplacement : ce sont les positions du réseau qui tombent sous la tuile. Un cercle gris pointillé n'a pas de courbe embarquée (au-delà d'un indent de marge) ; dis-le à Claude pour régénérer les courbes à partir de la configuration enregistrée.</p>
+        <p class="note">Appuyer sur une tuile et la glisser à la souris pour l'aligner sur les points bleus (<kbd>J</kbd>) ; <b>flèches</b> : 0,1 µm, <b>Maj+flèches</b> : 1 µm. Le décalage s'ajoute au recalage automatique et est affiché dans « Tuile sélectionnée ». Les cercles d'indents sont réattribués à chaque déplacement : ce sont les positions du réseau qui tombent sous la tuile. Un cercle gris pointillé n'a pas de courbe embarquée (au-delà de 10 µm de marge) ; dis-le à Claude pour régénérer les courbes à partir de la configuration enregistrée.</p>
         <dl id="edtinfo"><dt>Tuile</dt><dd>–</dd></dl>
       </div>
       <div class="btns" style="margin-top:6px"><button id="undo" title="Ctrl+Z">Annuler</button><button id="redo" title="Ctrl+Maj+Z">Rétablir</button><button id="edreset">Revenir à l'automatique</button></div>
@@ -175,7 +175,7 @@
     <div id="tiles" style="margin-top:6px"></div>
   </div>
   <p class="note"><b>Lecture.</b> Fond : vue d'ensemble BSE (CBS) 725 µm, 236 nm/px, tous les indents visibles. Les 48 zones SE tiltées à 50° sont des fenêtres de 6,35 µm (3×3 indents) étirées de 1/cos 50° pour revenir dans le plan ; elles ne se touchent pas. Version partagée allégée : tuiles à 1024 px (≈ 6 nm/px), base en pleine résolution.
-  <br><b>EBSD / dureté.</b> Grille d'indents 300×300 (pas 2 µm) : les 300 colonnes et 300 lignes d'indents sont détectées directement dans la vue BSE (lignes 200–299 dans la vue large H115-9_029 recalée) ; le pas en x varie de ±3 % sur l'image, une affine ne suffisait pas. Chaque colonne et chaque ligne est ensuite corrigée (x et y) à partir de l'empreinte moyenne de ses 200 indents (erreur reproductible de la platine, jusqu'à 2 px ≈ 0,5 µm sur les colonnes de gauche) ; résidu ≈ 0,2 px. Joints : segmentation de la carte EBSD brute (pas 0,4 µm, désorientation > 10°, macles Σ3 en jaune) vectorisée, puis déformée sur le BSE par un champ de déplacement non rigide (corrélation locale joints EBSD / bords de grains BSE, résidu ≈ 1 px) : l'EBSD ayant été faite après repolissage, l'affine seule laissait jusqu'à 8 µm d'écart. H<sub>corr</sub> = dureté recalculée depuis les courbes brutes (26/10/2026) avec (1) le point de contact par loi puissance F = K(h − h₀)², ajustée sur Force A ≤ 30 % de F<sub>max</sub> (décalage médian −4,9 nm par rapport au point de contact FemtoTools, H plus basse de ≈ 5 %) et (2) la correction d'usure de pointe α(k) = 1 + 0,0565 (k/89999)<sup>0,193</sup> (α<sub>end</sub> = A<sub>end</sub>/A<sub>pre</sub> moyenné sur la fenêtre 147–177 nm), H/α et Er/√α ; H et Er = moyenne sur les profondeurs de contact 147–177 nm. La moyenne par grain exclut les taches dures/raides et molles (k = 4, masque inchangé). Clic : épingler / libérer le grain.<br><b>Courbes.</b> Les indents situés dans les tuiles haute résolution (cercles bleus, 1 417 indents avec une marge d'un pas autour des tuiles, positions « latest » comprises) sont reliés à leur essai FemtoTools par la position de la tuile (carrés de contamination) et le réseau d'indents mesuré sur la BSE (écart < 0,15 µm pour un pas de 2 µm) ; l'indexation serpentin a été vérifiée par la dureté (corrélation 1,00 sur 300 essais). Clic sur un cercle : courbe force–déplacement complète (charge CSM, décharge, retrait), ou H et Er en fonction de la profondeur (corrigées m = 2 + usure ; case « Courbes brutes FemtoTools » pour les valeurs d'origine), déplacement remis à zéro au point de contact retenu. Deux indents comparables : le premier clic remplit A, le second B (ou Maj+clic ; boutons A/B pour choisir la cible). Sur le graphique : molette = zoom autour du curseur, glisser dans le tracé = déplacement, glisser sur l'axe horizontal ou vertical = étirement de cet axe seul, double-clic = échelle automatique. Chaque tuile haute résolution est ensuite translatée (≤ 0,9 µm) pour que ses indents coïncident avec le réseau ; l'écart mesuré est affiché dans « Tuile sélectionnée ». Seule la tuile 003 (SE 0°, 12,7 µm) est ambiguë à ±1 colonne. La case « Positions des 90 000 essais » trace un point par essai à la position du réseau mesuré, sans courbe, pour contrôler visuellement l'attribution sur la vue BSE.<br><b>Édition.</b> Le mode édition (<kbd>E</kbd>) permet de corriger localement le tracé des joints (sommets glissés avec lissage gaussien, ajout / suppression de sommets, nouveaux joints) et de translater chaque tuile SE / BSE sur le réseau de points bleus. Les modifications sont des écarts par rapport à la segmentation automatique ; elles sont sauvegardées dans la base de l'artefact sous un nom (brouillon automatique toutes les 1,5 s), rechargeables (★ = chargée par défaut à l'ouverture, sinon celle nommée « latest », sinon le brouillon), exportables en JSON (polylignes complètes en px carte) et importables.</p>
+  <br><b>EBSD / dureté.</b> Grille d'indents 300×300 (pas 2 µm) : les 300 colonnes et 300 lignes d'indents sont détectées directement dans la vue BSE (lignes 200–299 dans la vue large H115-9_029 recalée) ; le pas en x varie de ±3 % sur l'image, une affine ne suffisait pas. Chaque colonne et chaque ligne est ensuite corrigée (x et y) à partir de l'empreinte moyenne de ses 200 indents (erreur reproductible de la platine, jusqu'à 2 px ≈ 0,5 µm sur les colonnes de gauche) ; résidu ≈ 0,2 px. Joints : segmentation de la carte EBSD brute (pas 0,4 µm, désorientation > 10°, macles Σ3 en jaune) vectorisée, puis déformée sur le BSE par un champ de déplacement non rigide (corrélation locale joints EBSD / bords de grains BSE, résidu ≈ 1 px) : l'EBSD ayant été faite après repolissage, l'affine seule laissait jusqu'à 8 µm d'écart. H<sub>corr</sub> = dureté recalculée depuis les courbes brutes (26/10/2026) avec (1) le point de contact par loi puissance F = K(h − h₀)², ajustée sur Force A ≤ 30 % de F<sub>max</sub> (décalage médian −4,9 nm par rapport au point de contact FemtoTools, H plus basse de ≈ 5 %) et (2) la correction d'usure de pointe α(k) = 1 + 0,0565 (k/89999)<sup>0,193</sup> (α<sub>end</sub> = A<sub>end</sub>/A<sub>pre</sub> moyenné sur la fenêtre 147–177 nm), H/α et Er/√α ; H et Er = moyenne sur les profondeurs de contact 147–177 nm. La moyenne par grain exclut les taches dures/raides et molles (k = 4, masque inchangé). Clic : épingler / libérer le grain.<br><b>Courbes.</b> Les indents situés dans les tuiles haute résolution et autour d'elles (cercles bleus, 7 701 indents dans une marge de 10 µm, soit 5 indents, autour de chaque tuile, positions « latest » comprises ; les 6 284 hors marge d'un pas sont chargés à la demande depuis curves_ext/) sont reliés à leur essai FemtoTools par la position de la tuile (carrés de contamination) et le réseau d'indents mesuré sur la BSE (écart < 0,15 µm pour un pas de 2 µm) ; l'indexation serpentin a été vérifiée par la dureté (corrélation 1,00 sur 300 essais). Clic sur un cercle : courbe force–déplacement complète (charge CSM, décharge, retrait), ou H et Er en fonction de la profondeur (corrigées m = 2 + usure ; case « Courbes brutes FemtoTools » pour les valeurs d'origine), déplacement remis à zéro au point de contact retenu. Deux indents comparables : le premier clic remplit A, le second B (ou Maj+clic ; boutons A/B pour choisir la cible). Sur le graphique : molette = zoom autour du curseur, glisser dans le tracé = déplacement, glisser sur l'axe horizontal ou vertical = étirement de cet axe seul, double-clic = échelle automatique. Chaque tuile haute résolution est ensuite translatée (≤ 0,9 µm) pour que ses indents coïncident avec le réseau ; l'écart mesuré est affiché dans « Tuile sélectionnée ». Seule la tuile 003 (SE 0°, 12,7 µm) est ambiguë à ±1 colonne. La case « Positions des 90 000 essais » trace un point par essai à la position du réseau mesuré, sans courbe, pour contrôler visuellement l'attribution sur la vue BSE.<br><b>Édition.</b> Le mode édition (<kbd>E</kbd>) permet de corriger localement le tracé des joints (sommets glissés avec lissage gaussien, ajout / suppression de sommets, nouveaux joints) et de translater chaque tuile SE / BSE sur le réseau de points bleus. Les modifications sont des écarts par rapport à la segmentation automatique ; elles sont sauvegardées dans la base de l'artefact sous un nom (brouillon automatique toutes les 1,5 s), rechargeables (★ = chargée par défaut à l'ouverture, sinon celle nommée « latest », sinon le brouillon), exportables en JSON (polylignes complètes en px carte) et importables.</p>
 </aside>
 <main id="map">
   <div id="osd"></div>
@@ -299,9 +299,10 @@
     }
     const r = 0.75 / pxUm, keys = new Set();   // 0.75 µm radius in map px
     layers.forEach(L => { if (HIRES.has(L.group)) tileIndents(L).forEach(([i, j]) => keys.add(i + "_" + j)); });
+    for (const k in curves.indents) keys.add(k); if (extSet) for (const k of extSet) keys.add(k);   // every indent with a curve is drawn and clickable
     indSvg.innerHTML = ""; indPts = [];
     for (const key of keys) {
-      const [i, j] = key.split("_").map(Number), [x, y] = indXY(i, j), has = !!curves.indents[key];
+      const [i, j] = key.split("_").map(Number), [x, y] = indXY(i, j), has = hasCurve(key);
       const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r); c.dataset.key = key;
       if (!has) c.classList.add("nocurve");
       if (slots.A === key) c.classList.add("cur"); if (slots.B === key) c.classList.add("curB");
@@ -323,8 +324,20 @@
     $("slot" + slot).textContent = slot + " : " + (key ? key.replace("_", ",") : "–");
     drawPlot();
   }
-  function showCurve(key, slot) {
-    if (!curves || !curves.indents[key]) return;
+  // curves around the tiles (10 µm ring) are split in 10×10-indent blocks under curves_ext/, fetched on first click
+  let extSet = null; const extLoad = {};
+  const extFile = key => { const [i, j] = key.split("_").map(Number); return "curves_ext/" + Math.floor(i / 10) + "_" + Math.floor(j / 10) + ".json"; };
+  const hasCurve = key => !!(curves && curves.indents[key]) || !!(extSet && extSet.has(key));
+  async function ensureCurve(key) {
+    if (curves.indents[key]) return true; if (!extSet || !extSet.has(key)) return false;
+    const f = extFile(key);
+    if (!extLoad[f]) extLoad[f] = fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { for (const k in j.indents) if (!curves.indents[k]) curves.indents[k] = j.indents[k]; });
+    try { await extLoad[f]; } catch (e) { delete extLoad[f]; console.warn("échec", f, e); return false; }
+    return !!curves.indents[key];
+  }
+  async function showCurve(key, slot) {
+    if (!curves) return;
+    if (!curves.indents[key]) { $("ldTxt").textContent = "chargement de la courbe…"; if (!await ensureCurve(key)) { $("ldTxt").textContent = "courbe indisponible (" + key.replace("_", ",") + ")"; return; } }
     slot = slot || target; setSlot(slot, key);
     if (slot === "A" && !slots.B) setTarget("B");   // first pick fills A, next one fills B
   }
@@ -436,7 +449,7 @@
     addGridLayer("gedge", "grid_edge.png", layers.length + 1, 1);
     try { gbv = await (await fetch("gb_vec.json")).json(); gbBase = gbv.polylines.map(([c, p]) => [c, p.slice()]); buildSvg(); loadLabels(); } catch (e) { console.warn("gb_vec.json absent", e); }
     initEditor();
-    try { curves = await (await fetch("curves.json")).json(); buildIndents(); } catch (e) { console.warn("curves.json absent", e); }
+    try { curves = await (await fetch("curves.json")).json(); try { const r = await fetch("curves_ext/index.json"); if (r.ok) extSet = new Set((await r.json()).keys); } catch (e) { console.warn("curves_ext absent", e); } buildIndents(); } catch (e) { console.warn("curves.json absent", e); }
     applyGridVisibility(); showGrain(null);
   }
   const groupVisible = {};
@@ -705,7 +718,7 @@
   }
   function showTileInfo() {
     if (!selected || !HIRES.has(selected.group)) { $("edtinfo").innerHTML = "<dt>Tuile</dt><dd>aucune sélection</dd>"; return; }
-    const s = tileShift[selected.id] || [0, 0], ti = curves ? tileIndents(selected) : [], nc = ti.filter(([i, j]) => curves.indents[i + "_" + j]).length;
+    const s = tileShift[selected.id] || [0, 0], ti = curves ? tileIndents(selected) : [], nc = ti.filter(([i, j]) => hasCurve(i + "_" + j)).length;
     $("edtinfo").innerHTML = "<dt>Tuile</dt><dd>" + selected.id.replace("in718-nano-1080C5min_", "") + "</dd><dt>Décalage</dt><dd>Δx " + s[0].toFixed(2) + "  Δy " + s[1].toFixed(2) + " µm</dd><dt>Indents</dt><dd>" + ti.length + " sous la tuile, " + nc + " avec courbe</dd>";
   }
   function setEdit(on) {

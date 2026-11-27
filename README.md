@@ -2,7 +2,7 @@
 
 Interactive map of a 300 × 300 nanoindentation grid (2 µm pitch, 90 000 CSM tests, FemtoTools FT-NMT04) on Inconel 718 annealed 5 min at 1080 °C:
 BSE / SE overview and high-resolution tiles, EBSD grain and Σ3 twin boundaries registered on the SEM images, corrected hardness map,
-and load–displacement, H–h and Er–h curves of the 1 417 indents inside the high-resolution tiles.
+and load–displacement, H–h and Er–h curves of the 7 701 indents inside and within 10 µm of the high-resolution tiles (1 417 in `curves.json`, the others in 10×10-indent blocks under `curves_ext/`, loaded on click).
 
 **Live page:** https://rxzh.github.io/carto-sem-in718/
 
@@ -23,7 +23,8 @@ and load–displacement, H–h and Er–h curves of the 1 417 indents inside the
 | `img/` | SEM images (JPEG) |
 | `grid.json` | indent lattice, hardness, Er, grain id, boundary distance per indent (base64 arrays) |
 | `gb_vec.json` | boundary polylines (class 0 general, 1 Σ3) in map px, per-grain statistics |
-| `curves.json` | curves of the indents inside the high-resolution tiles |
+| `curves.json` | curves of the indents inside the high-resolution tiles (± 1 indent) |
+| `curves_ext/` | curves of the other indents within 10 µm of a tile, one file per 10×10-indent block, `index.json` lists the keys |
 | `hardness.png`, `labels.png`, `grid_edge.png` | hardness map, grain labels (R + 256 G), indented-area edge |
 | `configs.json` | boundary / tile edits; the configuration named `latest` (or the starred one) opens by default |
 

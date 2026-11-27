@@ -714,13 +714,14 @@
   function lsWrite(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
   let cfgs = {};   // id -> {name, ts, diff}
   async function initStore() {
-    store = { db: null, write: false };
+    store = { db: null, write: false, owner: false };
     try { if (window.claude && claude.use) store.db = await claude.use("db"); } catch (e) { store.db = null; }
     if (store.db) {
-      try { const u = await claude.use("user"); store.write = u ? ((await u.can("data.write")) !== false) : false; } catch (e) { store.write = true; }
+      try { const u = await claude.use("user"); store.write = u ? ((await u.can("data.write")) !== false) : false; store.owner = u ? !!(await u.isOwner()) : false; } catch (e) { store.write = true; }
       try {
         store.db.collection("configs").onSnapshot(snap => {
           cfgs = {}; snap.docs.forEach(d => { const o = d.data(); if (o && o.diff) cfgs[d.id] = o; });
+          if (!store.owner) { const loc = lsRead(); for (const id in loc) if (!cfgs[id] && id !== "draft" && !isReserved(loc[id].name)) cfgs[id] = loc[id]; }   // visitors keep their browser-only saves
           renderCfgs(); lsWrite(cfgs);
           if (!booted) { booted = true; loadDefault(); }
         }, e => { console.warn("db", e); cfgs = lsRead(); renderCfgs(); });
@@ -729,10 +730,15 @@
     if (!store.db) {   // static hosting (GitHub Pages, Zenodo copy): configurations shipped in configs.json win over this browser's copy of the same id
       let pub = {};
       try { const r = await fetch("configs.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); for (const id in (j.configs || {})) if (j.configs[id] && j.configs[id].diff) pub[id] = j.configs[id]; } } catch (e) { console.warn("configs.json absent", e); }
-      cfgs = Object.assign(lsRead(), pub); renderCfgs(); loadDefault();
+      shipped = new Set(Object.keys(pub)); const loc = lsRead(); cfgs = Object.assign({}, pub);
+      for (const id in loc) if (!shipped.has(id) && !isReserved(loc[id].name) || id === "draft") cfgs[id] = loc[id];
+      renderCfgs(); loadDefault();
     }
   }
-  let booted = false;
+  let booted = false, shipped = new Set();
+  // protected configurations: "latest" (and every configuration shipped with the static copy) can be changed only by the artifact owner
+  const isReserved = name => /^latest$/i.test((name || "").trim());
+  const isLocked = id => !store.owner && !!cfgs[id] && (isReserved(cfgs[id].name) || shipped.has(id));
   const defaultId = () => Object.keys(cfgs).find(id => id !== "draft" && cfgs[id].isDefault) || Object.keys(cfgs).find(id => id !== "draft" && /^latest$/i.test((cfgs[id].name || "").trim()));
   function loadDefault() {   // at startup only: starred configuration (or one named "latest"), else the automatic draft
     if (ed.dirty || ed.undo.length) return;
@@ -741,6 +747,7 @@
     const dr = cfgs.draft; if (dr && nEdits(dr.diff)) { applyDiff(dr.diff); cfgStatus("brouillon automatique rechargé (" + nEdits(dr.diff) + " modif.)"); }
   }
   async function setDefault(id) {
+    if (!store.owner) return;
     for (const k in cfgs) if (k !== "draft" && (k === id) !== !!cfgs[k].isDefault) { cfgs[k].isDefault = k === id; if (!cfgs[k].isDefault) delete cfgs[k].isDefault; await putCfg(k, cfgs[k]); }
     renderCfgs(); cfgStatus(id ? "« " + cfgs[id].name + " » sera chargée à l'ouverture" : "plus de configuration par défaut");
   }
@@ -750,6 +757,7 @@
     return false;
   }
   async function delCfg(id) {
+    if (isLocked(id)) return;
     delete cfgs[id]; lsWrite(cfgs); renderCfgs(); if (ed.cfgId === id) ed.cfgId = null;
     if (store && store.db) { try { await store.db.doc("configs/" + id).delete(); } catch (e) { console.warn(e); } }
   }
@@ -773,19 +781,22 @@
       const c = cfgs[id], row = document.createElement("div"); row.className = "cfg" + (ed.cfgId === id ? " cur" : "");
       const isDef = defaultId() === id;
       row.innerHTML = '<button data-a="def" title="charger par défaut à l\'ouverture">' + (isDef ? "★" : "☆") + '</button><span class="nm"></span><span class="dt">' + new Date(c.ts).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) + " · " + nEdits(c.diff) + '</span><button data-a="load">Charger</button><button data-a="del" title="supprimer">×</button>';
-      row.querySelector(".nm").textContent = c.name;
+      row.querySelector(".nm").textContent = c.name + (isLocked(id) ? " 🔒" : "");
+      if (isLocked(id)) { row.querySelector('[data-a="del"]').remove(); row.querySelector(".nm").title = "configuration de référence, protégée"; }
+      if (!store.owner) { const b = row.querySelector('[data-a="def"]'); b.disabled = true; b.title = "seul le propriétaire choisit la configuration par défaut"; }
       row.querySelector('[data-a="def"]').addEventListener("click", () => setDefault(isDef ? null : id));
       row.querySelector('[data-a="load"]').addEventListener("click", () => { pushUndo(); applyDiff(c.diff); ed.cfgId = id; ed.dirty = false; $("cfgname").value = c.name; renderCfgs(); cfgStatus("configuration chargée"); });
-      row.querySelector('[data-a="del"]').addEventListener("click", ev => armConfirm(ev.currentTarget, "supprimer ?", () => delCfg(id)));
+      const del = row.querySelector('[data-a="del"]'); if (del) del.addEventListener("click", ev => armConfirm(ev.currentTarget, "supprimer ?", () => delCfg(id)));
       $("cfglist").appendChild(row);
     });
   }
   async function saveCfg() {
-    const name = $("cfgname").value.trim() || ("config " + new Date().toLocaleString("fr-FR")), diff = stateDiff();
-    const id = (ed.cfgId && cfgs[ed.cfgId] && cfgs[ed.cfgId].name === name) ? ed.cfgId : "c" + Date.now().toString(36);
+    let name = $("cfgname").value.trim() || ("config " + new Date().toLocaleString("fr-FR")), diff = stateDiff(), note = "";
+    if (!store.owner && isReserved(name)) { name = name + " (copie " + new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) + ")"; $("cfgname").value = name; note = "« latest » est protégée : enregistrée sous un autre nom · "; }
+    const id = (ed.cfgId && cfgs[ed.cfgId] && cfgs[ed.cfgId].name === name && !isLocked(ed.cfgId)) ? ed.cfgId : "c" + Date.now().toString(36);
     const doc = { name, ts: Date.now(), diff }; if (cfgs[id] && cfgs[id].isDefault) doc.isDefault = true;
     const ok = await putCfg(id, doc); ed.cfgId = id; ed.dirty = false; renderCfgs();
-    cfgStatus(ok ? "enregistré dans l'artefact" : "enregistré localement");
+    cfgStatus(note + (ok ? "enregistré dans l'artefact" : "enregistré localement (navigateur)"));
   }
   async function exportJson() {
     const diff = stateDiff(), out = { source: "Carto SEM In718 1080C5min", exported: new Date().toISOString(), name: $("cfgname").value || null,

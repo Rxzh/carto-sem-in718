@@ -33,7 +33,7 @@ Open locally with any static server, e.g. `python3 -m http.server` in this folde
 
 The edit mode (key E) works here too, but saves only in the visitor's browser. Use “Exporter JSON” to share an edit.
 Shared, persistent configurations live in the private working copy; they reach this repository at each sync.
-A visitor's own save under the id of a shipped configuration (e.g. re-saving `latest`) is replaced by the shipped one on reload: save under a new name.
+The reference configuration `latest` is locked (🔒): visitors cannot overwrite, rename or delete it, and saving under the name `latest` stores a copy under another name. In the working copy the same protection is enforced server-side: only the owner can write configurations.
 
 ## Sync procedure (claude.ai artifact ⇄ this repository)
 

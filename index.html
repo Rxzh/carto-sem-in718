@@ -51,6 +51,8 @@
   #status { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.6); color: #fff; font: 11px var(--mono); padding: 4px 8px; border-radius: 4px; }
   .ol { border: 1.5px solid var(--c); box-sizing: border-box; pointer-events: auto; cursor: pointer; }
   .ol.sel { border-width: 3px; box-shadow: 0 0 0 2px #fff6; }
+  #map.focus-on .ol.focus { border: 2.5px solid #ff3fb4; outline: 2.5px solid #ff3fb4; outline-offset: 5px; box-shadow: 0 0 12px 4px #ff3fb488; }   /* zones of interest: pink frame + ring that stays visible when zoomed out */
+  #map.focus-on .ol.focus span { background: #ff3fb4; top: -7px; }
   .ol span { position: absolute; left: 0; top: 0; transform: translateY(-100%); background: var(--c); color: #fff; font: 9px var(--mono); padding: 0 3px; white-space: nowrap; }
   .note { font-size: 11.5px; color: var(--muted); margin: 0; }
   .lg { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 1px; }
@@ -112,6 +114,7 @@
     <label class="row" style="display:block;margin-top:6px">Opacité des tuiles haute résolution <span id="opv" class="n">100 %</span>
       <input type="range" id="op" min="0" max="100" value="100"></label>
     <label class="row"><input type="checkbox" id="outlines" checked> Contours des tuiles <span class="n"><kbd>O</kbd></span></label>
+    <label class="row"><input type="checkbox" id="focus" checked> <span class="lg" style="background:#ff3fb4"></span>Zones d'intérêt entourées en rose <span class="n" id="focusN"></span></label>
     <label class="row" title="Coché : positions platine + correction mesurée (carbure, joints de grains, carrés de contamination). Décoché : positions platine pures des métadonnées."><input type="checkbox" id="corr" checked> Correction de position mesurée <span class="n"><kbd>C</kbd></span></label>
     <div class="btns" style="margin-top:6px"><button id="fit">Tout afficher <kbd>F</kbd></button><button id="fitBase">Cadrer la base</button></div>
   </div>
@@ -187,6 +190,7 @@
   const GROUP_COLOR = { base: "#ffffff", context: "#8a93a0", bse_0deg: "#e0a400", se_0deg: "#3fa66b", se_tilt: "#e05a3a" };
   const GROUP_LABEL = { base: "Vue d'ensemble BSE", context: "Contexte (vues larges)", bse_0deg: "Tuiles BSE 0°", se_0deg: "Tuile SE 0°", se_tilt: "Tuiles SE tilt 50°" };
   const HIRES = new Set(["bse_0deg", "se_0deg", "se_tilt"]);
+  const FOCUS = new Set(["001", "zone_002", "zone_004", "zone_005", "zone_009", "zone_011", "zone_012", "zone_016", "zone_018", "zone_020", "zone_023", "zone_024", "zone_027", "zone_028", "zone_029", "zone_030", "zone_035", "zone_038"].map(z => "in718-nano-1080C5min_" + z).concat(["zone2_bse_001", "zone2_bse_002"]));   // tiles to highlight (list of 20/11/2026)
   let layers = [], pxUm = 0.236235, X0 = -10601, Y0 = 146.063, useCorr = true, showOutlines = true, selected = null;
   // EBSD / hardness grid: 300x300 indents, affine (i,j) -> map px; per-grain stats
   let grid = null, gridItems = {}, pinned = null, gbv = null, labels = null, svgEl = null;
@@ -464,7 +468,7 @@
     layers.forEach(L => {
       const vis = groupVisible[L.group] !== false;
       if (L.item) L.item.setOpacity(vis ? (HIRES.has(L.group) ? op : 1) : 0);
-      if (L.el) L.el.style.display = (vis && showOutlines && HIRES.has(L.group)) ? "" : "none";
+      if (L.el) L.el.style.display = (vis && HIRES.has(L.group) && (showOutlines || (FOCUS.has(L.id) && $("focus").checked))) ? "" : "none";
     });
     viewer.forceRedraw();
   }
@@ -848,7 +852,7 @@
         error: () => { pending--; console.warn("échec", L.id); if (!pending) $("status").hidden = true; }
       });
       if (HIRES.has(L.group)) {
-        const el = document.createElement("div"); el.className = "ol"; el.style.setProperty("--c", GROUP_COLOR[L.group]);
+        const el = document.createElement("div"); el.className = FOCUS.has(L.id) ? "ol focus" : "ol"; el.style.setProperty("--c", GROUP_COLOR[L.group]);
         el.innerHTML = "<span>" + L.id.replace("in718-nano-1080C5min_", "") + "</span>";
         el.addEventListener("click", ev => { ev.stopPropagation(); select(L); });
         viewer.addOverlay({ element: el, location: vpRect(L) });
@@ -867,6 +871,8 @@
 
   $("op").addEventListener("input", e => { $("opv").textContent = e.target.value + " %"; applyVisibility(); });
   $("outlines").addEventListener("change", e => { showOutlines = e.target.checked; applyVisibility(); });
+  $("focus").addEventListener("change", e => { $("map").classList.toggle("focus-on", e.target.checked); applyVisibility(); });
+  $("map").classList.add("focus-on"); $("focusN").textContent = FOCUS.size + " tuiles";
   $("corr").addEventListener("change", e => { useCorr = e.target.checked; layers.forEach(place); viewer.forceRedraw(); if (selected) select(selected); if (curves) buildIndents(); });
   ["gb", "hmap", "gedge", "indm", "allm"].forEach(id => $(id).addEventListener("change", applyGridVisibility));
   $("dw").addEventListener("input", e => { $("dwv").textContent = e.target.value + " px"; applyGridVisibility(); });
